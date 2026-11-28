@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://suckhoecongdong.net.vn/sitemap-index.xml
