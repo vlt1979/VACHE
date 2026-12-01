@@ -23,7 +23,7 @@ khung Astro từ HTML hiện có (ước tính 3–5 ngày công) — khả thi 
 ## 2. Đã làm hôm nay — Trang quản trị `/quan-tri/`
 Chạy ngay trên GitHub Pages, không cần cài đặt: `https://vlt1979.github.io/VACHE/quan-tri/` (sau khi gộp nhánh).
 
-Thiết kế cho người dùng trên 65 tuổi: chữ 19–25px (3 cỡ), nút cao ≥ 52px, mỗi màn hình một việc, nút **❓ Hỏi trợ lý** luôn hiện.
+Giao diện chuẩn, dễ dùng: chữ 16px (có 3 cỡ để chọn), nút rõ ràng, mỗi màn hình một việc, nút **❓ Hỏi trợ lý** luôn hiện.
 
 | Chức năng | Chi tiết |
 |---|---|
@@ -44,6 +44,6 @@ Thiết kế cho người dùng trên 65 tuổi: chữ 19–25px (3 cỡ), nút 
 | **1. Trình diễn** | Hôm nay | Trang quản trị + AI (đã xong) |
 | **2. Vận hành thật** | 2–3 tuần | Cơ sở dữ liệu (Cloudflare D1 hoặc Supabase), đăng nhập **SĐT + OTP Zalo** (không mật khẩu), bài duyệt xong tự commit vào repo → web tự build lại trong 1–2 phút, kho ảnh R2 |
 | **3. Đủ 5 mảng theo văn bản yêu cầu của Hội** | 1–2 tháng | CSDL Liên chi hội/Chi hội/Viện/Trung tâm/VPĐD/DN; chế độ báo cáo online của đơn vị; hội phí online (VietQR) + nhắc tự động qua Zalo OA; quyên góp từ thiện minh bạch |
-| **4. Chợ Sức khỏe & Đào tạo hội viên** | Song song từ tháng 2 | Xem `CHIEN-LUOC-CHO-VACHE.md` |
+| **4. Trang Tiện ích Hội viên & Đào tạo hội viên** | Song song từ tháng 2 | Xem `CHIEN-LUOC-TIEN-ICH-VACHE.md` |
 
 **Chi phí vận hành ước tính:** hosting ≈ 0đ (GitHub Pages/Cloudflare gói miễn phí), AI biên tập vài trăm nghìn – 1 triệu đồng/tháng ở mức dùng của Ban biên tập, OTP Zalo ZNS theo tin nhắn.

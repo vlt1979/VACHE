@@ -1,4 +1,6 @@
-# Chiến lược “Chợ Sức khỏe Cộng đồng VACHE” × Droppii
+# Chiến lược “Trang Tiện ích Hội viên VACHE” × Droppii
+
+> **Ngôn từ:** Hội không được kinh doanh nên dùng tên **“Trang Tiện ích của Hội viên”**, không dùng “chợ / sàn / bán hàng” khi nói về Hội. Tên miền do Hội chọn.
 
 *RubiMe · 01/12/2026 · Bản đề xuất nội bộ — số liệu Droppii lấy từ nguồn công khai, cần xác nhận trực tiếp với Droppii*
 
@@ -28,7 +30,7 @@ RubiMe đứng giữa: **nền tảng + dữ liệu hội viên + đối soát m
 *Phần pháp lý cần luật sư thẩm định trước khi ký — RubiMe (Legal) đề xuất hướng, không thay ý kiến luật sư.*
 
 ## 4. Mô hình sản phẩm
-**Kênh:** **Zalo Mini App** “Chợ Sức khỏe VACHE” (hội viên trên 65 tuổi đã quen Zalo, không phải cài app) + trang web `suckhoecongdong.net.vn/cho`. App riêng để giai đoạn sau.
+**Kênh:** **Zalo Mini App** “Trang Tiện ích Hội viên VACHE” (hội viên đã quen Zalo, không phải cài app) + trang web `tên miền riêng do Hội chọn`. App riêng để giai đoạn sau.
 
 | Đối tượng | Được gì |
 |---|---|
@@ -38,7 +40,7 @@ RubiMe đứng giữa: **nền tảng + dữ liệu hội viên + đối soát m
 | **Doanh nghiệp hội viên** (12 DN trong danh bạ) | Lên sàn làm nhà cung cấp → lý do để DN vào Hội và đóng hội phí |
 | **Chi hội** | Nhận phần trích về quỹ chi hội theo đơn của hội viên chi hội mình → chi hội có động lực phát triển hội viên |
 
-**Gắn với trang quản trị đã làm hôm nay:** mã hội viên, loại hội viên, đơn vị (chi hội) có sẵn → dùng làm khóa định giá, phân bổ phần trích và mã giới thiệu. Thêm mục **“Đối soát Chợ”** để Hội tự xem doanh thu, phần trích từng chi hội theo thời gian thực.
+**Gắn với trang quản trị đã làm hôm nay:** mã hội viên, loại hội viên, đơn vị (chi hội) có sẵn → dùng làm khóa định giá, phân bổ phần trích và mã giới thiệu. Thêm mục **“Đối soát Tiện ích”** để Hội tự xem doanh thu, phần trích từng chi hội theo thời gian thực.
 
 ## 5. Phân chia giá trị (giả định để đàm phán)
 Giả định Droppii để lại cho kênh bán lẻ **~35%** giá bán (theo mức công bố “lên đến 35%”; cần xác nhận theo ngành hàng):

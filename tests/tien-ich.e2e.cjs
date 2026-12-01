@@ -1,11 +1,11 @@
-/* Kiểm thử đầu-cuối Chợ Sức khỏe VACHE (bản trình diễn).
+/* Kiểm thử đầu-cuối Trang Tiện ích Hội viên VACHE (bản trình diễn).
  * Chạy:  python3 -m http.server 8765   (tại thư mục gốc repo)
- *        node tests/cho.e2e.cjs
+ *        node tests/tien-ich.e2e.cjs
  * Cần Playwright + Chromium. Ảnh chụp lưu vào thư mục SHOTS (mặc định ./.shots, đã gitignore).
  */
 const { chromium } = require("playwright");
 const ROOT = process.env.ROOT || "http://localhost:8765/";
-const CHO = ROOT + "cho/", QT = ROOT + "quan-tri/";
+const CHO = ROOT + "tien-ich/", QT = ROOT + "quan-tri/";
 const SHOTS = process.env.SHOTS || ".shots/";
 const fs = require("fs"); fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -24,7 +24,7 @@ const ok = (cond, msg) => { console.log((cond ? "  ✔ " : "  ✘ ") + msg); if 
   const loginHV = async (ma) => { await p.goto(CHO + "#/hoi-vien"); await p.fill("#ma", ma); await p.click("#login"); await p.waitForSelector("#myCode"); };
   const logoutHV = async () => { await p.goto(CHO + "#/hoi-vien"); await p.click("#logout"); };
 
-  console.log("Trang chủ Chợ (khách)");
+  console.log("Trang chủ Tiện ích (khách)");
   await p.goto(CHO); await p.evaluate(() => localStorage.clear()); await p.goto(CHO);
   ok((await p.$$(".cats .chip")).length === 5, "có 4 danh mục + Tất cả");
   ok((await p.$$(".pcard")).length === 10, "có 10 sản phẩm mẫu");
@@ -34,7 +34,8 @@ const ok = (cond, msg) => { console.log((cond ? "  ✔ " : "  ✘ ") + msg); if 
   const home = await text();
   ok(!/khuyên dùng|VACHE chứng nhận/i.test(home), "không có nhãn “khuyên dùng / chứng nhận”");
   ok(/1 tầng/.test(home) && /phí gia nhập/.test(home) && /ký quỹ/.test(home) && /không trực tiếp kinh doanh/.test(home), "chân trang ghi rõ ranh giới pháp lý");
-  ok(!home.includes("14%") && !/nền tảng/i.test(home), "giao diện công khai không lộ tỷ lệ của nền tảng");
+  ok(!home.includes("14%") && !/\d+%\s*(cho )?(công ty|nền tảng)/i.test(home), "giao diện công khai không lộ tỷ lệ của nền tảng");
+  ok(!/\bchợ\b|\bsàn\b/i.test(home) && home.includes("Trang Tiện ích Hội viên"), "ngôn từ: “Trang Tiện ích Hội viên”, không dùng “chợ / sàn”");
   await p.fill("#q", "may do"); await p.waitForFunction(() => document.querySelectorAll(".pcard").length === 1);
   ok((await text("#plist")).includes("Máy đo huyết áp"), "tìm kiếm không dấu ra đúng sản phẩm");
   await p.fill("#q", ""); await p.waitForFunction(() => document.querySelectorAll(".pcard").length === 10);
@@ -42,7 +43,7 @@ const ok = (cond, msg) => { console.log((cond ? "  ✔ " : "  ✘ ") + msg); if 
   await p.click('[data-dm="thiet-bi"]');
   ok((await p.$$(".pcard")).length === 3, "lọc theo danh mục Thiết bị y tế gia đình");
   ok((await p.evaluate(() => document.documentElement.scrollWidth)) <= 390, "điện thoại: không cuộn ngang");
-  await p.screenshot({ path: SHOTS + "cho-trang-chu.png", fullPage: true });
+  await p.screenshot({ path: SHOTS + "tien-ich-trang-chu.png", fullPage: true });
 
   console.log("Hồ sơ pháp lý trên mọi sản phẩm");
   const ids = await p.evaluate(() => window.CHO_CONFIG.sanPham.map((x) => x.id));
@@ -71,7 +72,7 @@ const ok = (cond, msg) => { console.log((cond ? "  ✔ " : "  ✘ ") + msg); if 
   await p.click("#toPay");
   ok(!!(await p.waitForSelector("#qr")), "hiện mã VietQR minh họa");
   ok((await text("#qr")).includes("KHÔNG CHUYỂN TIỀN"), "mã QR ghi rõ chỉ minh họa");
-  await p.screenshot({ path: SHOTS + "cho-thanh-toan.png", fullPage: true });
+  await p.screenshot({ path: SHOTS + "tien-ich-thanh-toan.png", fullPage: true });
   await p.fill("#dc", "Số 1, phường Mẫu, TP Hồ Chí Minh");
   await p.click("#confirm"); await p.click("#ok"); await p.waitForSelector("#orderId");
   ok((await text("#earned")).includes("39 điểm"), "đặt hàng xong được cộng 39 điểm");
@@ -103,17 +104,17 @@ const ok = (cond, msg) => { console.log((cond ? "  ✔ " : "  ✘ ") + msg); if 
 
   console.log("Đường dẫn giới thiệu");
   await p.goto(CHO + "?gt=HV0003#/cho");
-  ok((await text()).includes("Lê Văn Cường"), "mở Chợ qua ?gt=HV0003 tự áp mã giới thiệu");
+  ok((await text()).includes("Lê Văn Cường"), "mở Trang Tiện ích qua ?gt=HV0003 tự áp mã giới thiệu");
 
-  console.log("Đối soát Chợ (cần quyền trang quản trị)");
+  console.log("Đối soát Tiện ích (cần quyền trang quản trị)");
   await p.goto(CHO + "#/doi-soat");
   ok(await p.isVisible("#denied"), "chưa đăng nhập quản trị thì bị chặn");
   await p.setViewportSize({ width: 1366, height: 900 });
   await p.goto(QT); await p.click("text=Văn phòng TW Hội");
-  await p.click('#side a[data-ext="doi-soat-cho"]'); await p.waitForSelector("#kpi");
-  ok(p.url().includes("/cho/#/doi-soat"), "menu quản trị mở màn Đối soát Chợ");
+  await p.click('#side a[data-ext="doi-soat-tienich"]'); await p.waitForSelector("#kpi");
+  ok(p.url().includes("/tien-ich/#/doi-soat"), "menu quản trị mở màn Đối soát Tiện ích");
   await p.click('[data-ky="tat-ca"]'); await p.waitForSelector("#tblQuy");
-  const calc = await p.evaluate(() => { const o = JSON.parse(localStorage.getItem("vache-cho-v1")).orders; return { n: o.length, quy: o.reduce((s, x) => s + x.tach.quyTW + x.tach.quyChiHoi, 0), hh: o.filter((x) => x.gt === "HV0004").reduce((s, x) => s + x.tach.gioiThieu, 0) }; });
+  const calc = await p.evaluate(() => { const o = JSON.parse(localStorage.getItem("vache-tienich-v1")).orders; return { n: o.length, quy: o.reduce((s, x) => s + x.tach.quyTW + x.tach.quyChiHoi, 0), hh: o.filter((x) => x.gt === "HV0004").reduce((s, x) => s + x.tach.gioiThieu, 0) }; });
   ok((await text("#kN")).trim() === String(calc.n) && calc.n === 9, "đếm đủ 9 đơn (7 mẫu + 2 mới)");
   ok((await text("#tongQuy")).includes(calc.quy.toLocaleString("vi-VN")), "tổng Quỹ VACHE khớp với từng đơn");
   ok((await text("#tblQuy")).includes("Chi hội Hải Phòng") && (await text("#tblQuy")).includes("Quỹ Trung ương Hội"), "phần trích theo TW và từng chi hội");
@@ -121,16 +122,16 @@ const ok = (cond, msg) => { console.log((cond ? "  ✔ " : "  ✘ ") + msg); if 
   ok(await p.isVisible("#internal"), "tỷ lệ nội bộ chỉ hiện ở màn Đối soát");
   // Thử đổi cấu hình: tỷ lệ đọc từ config.js
   ok((await text("#internal")).includes("14%"), "tỷ lệ lấy từ cấu hình (nền tảng 14% bán lẻ)");
-  await p.screenshot({ path: SHOTS + "cho-doi-soat.png", fullPage: true });
+  await p.screenshot({ path: SHOTS + "tien-ich-doi-soat.png", fullPage: true });
 
   console.log("Nhật ký minh bạch trong trang quản trị");
   await p.click("#toAdmin"); await p.goto(QT + "#/nhat-ky"); await p.waitForSelector("h1:has-text('Nhật ký')");
   const lg = await text("#main");
-  ok(lg.includes("Chợ: Đặt hàng") && lg.includes("Chợ: Trừ hội phí bằng điểm"), "thao tác ở Chợ được ghi vào Nhật ký quản trị");
+  ok(lg.includes("Tiện ích: Đặt hàng") && lg.includes("Tiện ích: Trừ hội phí bằng điểm"), "thao tác ở Trang Tiện ích được ghi vào Nhật ký quản trị");
 
   console.log("Quyền: Biên tập viên không thấy Đối soát");
   await p.click("#logout"); await p.click("text=Biên tập viên Tạp chí SKCĐ");
-  ok(!(await p.isVisible('#side a[data-ext="doi-soat-cho"]')), "Biên tập viên không có mục Đối soát Chợ");
+  ok(!(await p.isVisible('#side a[data-ext="doi-soat-tienich"]')), "Biên tập viên không có mục Đối soát Tiện ích");
   await p.goto(CHO + "#/doi-soat");
   ok(await p.isVisible("#denied"), "Biên tập viên mở thẳng đường dẫn cũng bị chặn");
 

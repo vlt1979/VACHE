@@ -60,11 +60,17 @@ const ok = (cond, msg) => { console.log((cond ? "  ✔ " : "  ✘ ") + msg); if 
   await relogin("Văn phòng TW Hội");
   await p.click('a[href="#/phan-quyen"]'); await p.waitForSelector(".matrix input");
   ok((await p.$$(".matrix input")).length === 15 * 5, "ma trận 15 quyền × 5 vai trò");
-  ok(await p.isVisible('#side a[data-ext="doi-soat-cho"]'), "menu quản trị có mục Đối soát Chợ");
+  ok(await p.isVisible('#side a[data-ext="doi-soat-tienich"]'), "menu quản trị có mục Đối soát Tiện ích");
   await p.click('a[href="#/nhat-ky"]'); await p.waitForSelector("h1:has-text('Nhật ký')");
   ok((await p.$$("tbody tr")).length > 5, "nhật ký có ghi thao tác");
   await p.click('a[href="#/cai-dat"]'); await p.waitForSelector("h1:has-text('Cài đặt')");
   ok(await p.isVisible(".ai-pick-btn"), "có ô chọn trợ lý mặc định ở Cài đặt");
+  ok((await p.getAttribute('#side a[data-ext="tien-ich"]', "href")) === "../tien-ich/", "chưa chọn tên miền: nút mở bản trình diễn");
+  await p.fill("#tiDomain", "tienich.suckhoecongdong.net.vn"); await p.click("#saveTI");
+  ok((await p.getAttribute('#side a[data-ext="tien-ich"]', "href")) === "https://tienich.suckhoecongdong.net.vn/", "nút “Mở Trang Tiện ích” đi tới tên miền Hội chọn");
+  await p.fill("#tiDomain", "khong hop le"); await p.click("#saveTI");
+  ok((await p.textContent(".toast")).includes("chưa đúng dạng"), "báo lỗi khi tên miền sai dạng");
+  await p.fill("#tiDomain", ""); await p.click("#saveTI");
   await p.screenshot({ path: SHOTS + "cai-dat.png", fullPage: true });
 
   const mob = await b.newPage({ viewport: { width: 390, height: 844 } });

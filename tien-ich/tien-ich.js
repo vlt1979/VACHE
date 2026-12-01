@@ -1,12 +1,12 @@
-/* Chợ Sức khỏe VACHE — BẢN TRÌNH DIỄN chạy trên trình duyệt.
+/* Trang Tiện ích Hội viên VACHE — BẢN TRÌNH DIỄN chạy trên trình duyệt.
  * - Dữ liệu hội viên lấy từ trang quản trị (cùng trình duyệt) hoặc dữ liệu mẫu quan-tri/seed.js.
  * - Đơn hàng, điểm, thanh toán chỉ là mô phỏng, lưu trong localStorage. Không có tiền thật.
- * - Tỷ lệ phân chia nằm ở cho/config.js. Tỷ lệ của nền tảng chỉ hiện ở màn Đối soát (cần quyền cho.doisoat).
+ * - Tỷ lệ phân chia nằm ở tien-ich/config.js. Tỷ lệ của nền tảng chỉ hiện ở màn Đối soát (cần quyền tienich.doisoat).
  */
 (function () {
   "use strict";
   const SEED = window.VACHE_SEED, C = window.CHO_CONFIG;
-  const KEY = "vache-cho-v1", ADMIN_KEY = "vache-admin-v1";
+  const KEY = "vache-tienich-v1", ADMIN_KEY = "vache-admin-v1";
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -27,7 +27,7 @@
   /* Quyền xem Đối soát lấy từ phân quyền của trang quản trị */
   const canAdmin = (p) => { const A = readAdmin(), u = adminUser(); return !!u && (A.matrix[u.role] || SEED.matrix[u.role] || []).includes(p); };
 
-  /* ================= Trạng thái Chợ ================= */
+  /* ================= Trạng thái Trang Tiện ích ================= */
   const fresh = () => ({ session: null, cart: [], mode: "le", donViMua: "", gt: "", orders: [], diemDung: [], hoiPhiDaDong: {}, log: [] });
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
@@ -36,7 +36,7 @@
   /* Nhật ký minh bạch: trang quản trị (mục Nhật ký) đọc và gộp nhật ký này. */
   function log(action, detail) {
     const who = me()?.ten || adminUser()?.ten || "Khách";
-    S.log.unshift({ t: Date.now(), user: who, action: "Chợ: " + action, detail: detail || "" }); S.log = S.log.slice(0, 500); save();
+    S.log.unshift({ t: Date.now(), user: who, action: "Tiện ích: " + action, detail: detail || "" }); S.log = S.log.slice(0, 500); save();
   }
   const me = () => (S.session ? member(S.session) : null);
   const active = (m) => !!m && m.trangThai === "hoat-dong";
@@ -106,20 +106,20 @@
       $("#ok", bg).focus();
     });
   }
-  const LEGAL = `<div class="legal-foot" id="legalFoot">⚖️ <b>Sàn do ${esc(C.donViVanHanh)} vận hành.</b> Hội VACHE là tổ chức xã hội – nghề nghiệp, <b>không trực tiếp kinh doanh</b>; Hội chỉ nhận phí hợp tác vào Quỹ Hội, công khai hằng tháng.
+  const LEGAL = `<div class="legal-foot" id="legalFoot">⚖️ <b>Nền tảng do ${esc(C.donViVanHanh)} vận hành.</b> Hội VACHE là tổ chức xã hội – nghề nghiệp, <b>không trực tiếp kinh doanh</b>; Hội chỉ nhận phí hợp tác vào Quỹ Hội, công khai hằng tháng.
     Hoa hồng giới thiệu <b>chỉ 1 tầng</b> · <b>Không</b> phí gia nhập · <b>Không</b> ký quỹ · <b>Không</b> thưởng khi rủ người khác tham gia.
     Sản phẩm là <b>sản phẩm của doanh nghiệp hội viên</b>, Hội không bảo chứng chất lượng sản phẩm. <a href="#/quy-dinh">Xem quy định</a></div>`;
   function shell(route, html, wide) {
     const n = S.cart.reduce((s, c) => s + c.sl, 0), u = me();
-    const nav = [["cho", "🏪", "Chợ"], ["gio", "🛒", "Giỏ hàng"], ["hoi-vien", "👤", u ? "Của tôi" : "Đăng nhập"], ["quy-dinh", "⚖️", "Quy định"]];
+    const nav = [["cho", "🏠", "Tiện ích"], ["gio", "🛒", "Giỏ hàng"], ["hoi-vien", "👤", u ? "Của tôi" : "Đăng nhập"], ["quy-dinh", "⚖️", "Quy định"]];
     const navLinks = nav.map(([id, ic, lb]) => `<a href="#/${id}" class="${route === id ? "on" : ""}"><span class="ic">${ic}</span>${lb}${id === "gio" && n ? `<span class="badge cart-count">${n}</span>` : ""}</a>`).join("");
     document.body.innerHTML = `<div class="demo-bar">Bản trình diễn — sản phẩm, giá và thanh toán đều là mẫu</div>
       <header class="ctop ${wide ? "wide" : ""}"><div class="in"><img src="../brand/vache-logo-128.webp" alt="Logo VACHE">
-        <div><div class="t1">Chợ Sức khỏe VACHE</div><div class="t2">${u ? "Xin chào " + esc(u.ten) : "Sản phẩm của doanh nghiệp hội viên"}</div></div><div class="sp"></div>
-        <nav class="hnav" aria-label="Điều hướng Chợ (máy tính)">${navLinks}</nav>
+        <div><div class="t1">Trang Tiện ích Hội viên VACHE</div><div class="t2">${u ? "Xin chào " + esc(u.ten) : "Sản phẩm của doanh nghiệp hội viên"}</div></div><div class="sp"></div>
+        <nav class="hnav" aria-label="Điều hướng Trang Tiện ích (máy tính)">${navLinks}</nav>
         ${adminUser() ? `<a class="iconbtn" href="../quan-tri/" id="toAdmin">⚙️ Quản trị</a>` : ""}</div></header>
       <main class="app ${wide ? "wide" : ""}" id="main">${html}${LEGAL}</main>
-      <nav class="bnav" aria-label="Điều hướng Chợ"><div class="in">${navLinks}</div></nav>`;
+      <nav class="bnav" aria-label="Điều hướng Trang Tiện ích"><div class="in">${navLinks}</div></nav>`;
     window.scrollTo(0, 0);
     return $("#main");
   }
@@ -146,7 +146,7 @@
       <button data-mode="si" class="${S.mode === "si" ? "on" : ""}">📦 Mua sỉ<small>Chi hội, Trung tâm, DN</small></button></div>`;
   const bindMode = (m) => $$("[data-mode]", m).forEach((b) => b.onclick = () => setMode(b.dataset.mode));
 
-  /* ================= Trang chủ Chợ ================= */
+  /* ================= Trang chủ Tiện ích ================= */
   let dmFilter = "", query = "";
   const norm = (x) => String(x).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
   const cardHtml = (p) => `<article class="pcard" data-sp="${p.id}">
@@ -177,7 +177,7 @@
   function viewProduct(id) {
     const p = sp(id); if (!p) { location.hash = "#/cho"; return; }
     const dm = C.danhMuc.find((d) => d.id === p.dm);
-    const m = shell("cho", `<nav class="crumb"><a href="#/cho">Chợ</a> › <a href="#/cho" id="crumbDm">${esc(dm.ten)}</a></nav>
+    const m = shell("cho", `<nav class="crumb"><a href="#/cho">Tiện ích</a> › <a href="#/cho" id="crumbDm">${esc(dm.ten)}</a></nav>
       <div class="pd"><div class="pic-lg" aria-hidden="true">${p.ic}</div><div>
       <h1>${esc(p.ten)}</h1>
       <div class="by">Sản phẩm của doanh nghiệp hội viên · <b>${esc(p.ncc)}</b></div>
@@ -218,7 +218,7 @@
       ${lines.length ? lines.map((l) => `<div class="cline" data-line="${l.p.id}"><div class="top"><span style="font-size:1.6em">${l.p.ic}</span><b>${esc(l.p.ten)}</b><button class="btn gray sm" data-del="${l.p.id}" aria-label="Bỏ khỏi giỏ">✕ Bỏ</button></div>
           <div class="bot"><div class="stepper"><button data-dec="${l.p.id}" aria-label="Bớt">−</button><input value="${l.sl}" data-sl="${l.p.id}" inputmode="numeric" aria-label="Số lượng"><button data-inc="${l.p.id}" aria-label="Thêm">+</button></div>
           <div style="text-align:right"><div class="lead" style="margin:0;font-size:.85em">${vnd(l.gia)} / ${esc(l.p.dv)}</div><b class="line-total">${vnd(l.gia * l.sl)}</b></div></div></div>`).join("")
-        : `<div class="card" style="text-align:center"><p>Giỏ hàng đang trống.</p><a class="btn" href="#/cho">Đi chợ ngay</a></div>`}
+        : `<div class="card" style="text-align:center"><p>Giỏ hàng đang trống.</p><a class="btn" href="#/cho">Xem tiện ích</a></div>`}
       ${lines.length ? `
       <h2>Mã giới thiệu</h2>
       ${gt ? `<div class="notice i" id="gtOk">🤝 <div>Người giới thiệu: <b>${esc(gt.ten)}</b> (mã ${esc(gt.id)}). <button class="btn gray sm" id="gtClear">Bỏ mã</button></div></div>`
@@ -282,7 +282,7 @@
         <label class="${payMethod === "cod" ? "on" : ""}"><input type="radio" name="pm" value="cod" ${payMethod === "cod" ? "checked" : ""}><span><b>Trả tiền khi nhận hàng (COD)</b><br><small>Kiểm tra hàng rồi mới trả tiền</small></span></label>
       </div>
       ${payMethod === "vietqr" ? `<div class="qr" id="qr">${fakeQR(JSON.stringify(S.cart) + tong)}<div class="wm">MÃ MINH HỌA — KHÔNG CHUYỂN TIỀN</div><div>Người nhận: ${esc(C.donViVanHanh)}<br>Số tiền: <b>${vnd(tong)}</b></div></div>` : ""}
-      <div class="notice r">🛡 <div>Cảnh giác lừa đảo: Chợ <b>không bao giờ</b> yêu cầu chuyển tiền vào tài khoản cá nhân hay gọi điện đòi mã OTP.</div></div>
+      <div class="notice r">🛡 <div>Cảnh giác lừa đảo: Trang Tiện ích <b>không bao giờ</b> yêu cầu chuyển tiền vào tài khoản cá nhân hay gọi điện đòi mã OTP.</div></div>
       <button class="btn block green" id="confirm">✔ Xác nhận đặt hàng</button>`);
     $$("[name=pm]", m).forEach((r) => r.onchange = () => { payMethod = r.value; render(); });
     $("#confirm", m).onclick = async () => {
@@ -341,7 +341,7 @@
         ${hp === "da-dong" || hp === "mien" ? `<p id="hpStatus">✅ Hội phí năm nay đã ${hp === "mien" ? "được miễn" : "đóng đủ"}. Điểm được giữ lại cho năm sau.</p>`
           : `<p id="hpStatus">Đã trừ bằng điểm: <b>${vnd(daTru)}</b> · Còn phải đóng: <b id="conLai">${vnd(conLai)}</b></p>
             <button class="btn yellow block" id="useDiem" ${canDung ? "" : "disabled"}>Dùng ${canDung} điểm trừ ${vnd(Math.min(conLai, canDung * C.diem.giaTriMotDiem))} hội phí</button>`}
-        <p class="lead" style="font-size:.82em;margin:8px 0 0">Điểm do công ty vận hành sàn tài trợ; phần trừ hội phí được công ty chuyển vào Quỹ Hội.</p></div>
+        <p class="lead" style="font-size:.82em;margin:8px 0 0">Điểm do công ty vận hành nền tảng tài trợ; phần trừ hội phí được công ty chuyển vào Quỹ Hội.</p></div>
 
       <div class="card" style="margin-top:14px"><h2 style="margin-top:0">🤝 Mã giới thiệu của tôi</h2>
         <p>Mã giới thiệu chính là mã hội viên: <span class="code" id="myCode">${esc(u.id)}</span></p>
@@ -375,20 +375,20 @@
         <li><b>Quỹ Hội</b> nhận phí hợp tác theo tỷ lệ doanh thu (phần Trung ương và phần chi hội của người mua), công khai hằng tháng trên trang quản trị và báo cáo tài chính.</li>
         <li><b>Hoa hồng chỉ 1 tầng</b>: chỉ người giới thiệu trực tiếp được hưởng, tính trên đơn mua thật.</li>
         <li><b>Không phí gia nhập, không ký quỹ, không thưởng tuyển người</b>, không bắt mua hàng để giữ quyền lợi.</li>
-        <li>Sản phẩm trên Chợ là <b>sản phẩm của doanh nghiệp hội viên</b>. Hội không bảo chứng, không gắn nhãn chứng nhận lên sản phẩm.</li>
+        <li>Sản phẩm trên Trang Tiện ích là <b>sản phẩm của doanh nghiệp hội viên</b>. Hội không bảo chứng, không gắn nhãn chứng nhận lên sản phẩm.</li>
         <li>Mỗi sản phẩm phải có <b>hồ sơ pháp lý</b> (công bố sản phẩm, số lưu hành, nội dung quảng cáo đã được xác nhận). Thiếu hồ sơ → tạm ngừng bán.</li>
         <li>Không quảng cáo “chữa khỏi”, “thay thế thuốc”. Thực phẩm bảo vệ sức khỏe không phải là thuốc.</li>
         <li>Thanh toán chỉ qua tài khoản đứng tên công ty vận hành hoặc trả khi nhận hàng. Đổi trả trong 7 ngày (bản mẫu).</li>
       </ol></div>
       <p class="lead" style="margin-top:14px">Bản trình diễn. Điều khoản chính thức cần luật sư thẩm định trước khi ký thỏa thuận hợp tác.</p>
-      <p><a href="#/doi-soat">📊 Đối soát Chợ (dành cho Văn phòng Hội)</a></p>`);
+      <p><a href="#/doi-soat">📊 Đối soát Tiện ích (dành cho Văn phòng Hội)</a></p>`);
   }
 
-  /* ================= Đối soát Chợ (cho Hội) ================= */
+  /* ================= Đối soát Tiện ích (dành cho Hội) ================= */
   let dsKy = "thang";
   function viewRecon() {
-    if (!canAdmin("cho.doisoat")) {
-      shell("quy-dinh", `<h1>📊 Đối soát Chợ</h1><div class="notice r" id="denied">🔒 <div>Mục này dành cho tài khoản quản trị được cấp quyền <b>“Xem đối soát Chợ”</b> (Văn phòng TW Hội, Ban Kiểm tra). Xin đăng nhập trang quản trị trước.</div></div>
+    if (!canAdmin("tienich.doisoat")) {
+      shell("quy-dinh", `<h1>📊 Đối soát Tiện ích</h1><div class="notice r" id="denied">🔒 <div>Mục này dành cho tài khoản quản trị được cấp quyền <b>“Xem đối soát Chợ”</b> (Văn phòng TW Hội, Ban Kiểm tra). Xin đăng nhập trang quản trị trước.</div></div>
         <a class="btn block" href="../quan-tri/">Đăng nhập trang quản trị</a>`);
       return;
     }
@@ -402,9 +402,9 @@
     const byRef = {}; os.filter((o) => o.gt).forEach((o) => { byRef[o.gt] = byRef[o.gt] || { n: 0, dt: 0, hh: 0 }; byRef[o.gt].n++; byRef[o.gt].dt += o.tong; byRef[o.gt].hh += o.tach.gioiThieu; });
     const L = C.phanChia.le, Si = C.phanChia.si;
     const m = shell("quy-dinh", `<p><a href="../quan-tri/">← Về trang quản trị</a></p>
-      <h1>📊 Đối soát Chợ Sức khỏe</h1>
+      <h1>📊 Đối soát Tiện ích Hội viên</h1>
       <p class="lead">Số liệu để Hội tự kiểm tra phần trích về Quỹ VACHE. Người xem: <b>${esc(adminUser().ten)}</b>.</p>
-      <div class="notice y">ℹ️ <div><b>Bản trình diễn:</b> đơn hàng là dữ liệu mẫu trong trình duyệt; tỷ lệ là <b>giả định để đàm phán</b> (sửa tại <code>cho/config.js</code>). Hội nhận phần trích dưới dạng <b>phí hợp tác vào Quỹ Hội</b>, không trực tiếp kinh doanh.</div></div>
+      <div class="notice y">ℹ️ <div><b>Bản trình diễn:</b> đơn hàng là dữ liệu mẫu trong trình duyệt; tỷ lệ là <b>giả định để đàm phán</b> (sửa tại <code>tien-ich/config.js</code>). Hội nhận phần trích dưới dạng <b>phí hợp tác vào Quỹ Hội</b>, không trực tiếp kinh doanh.</div></div>
       <div class="filters">${[["thang", "Tháng này"], ["thang-truoc", "Tháng trước"], ["tat-ca", "Tất cả"]].map(([k, l]) => `<button class="chip ${dsKy === k ? "on" : ""}" data-ky="${k}">${l}</button>`).join("")}
         <span class="sp"></span><button class="btn gray sm" id="csv">⬇ Tải bảng đối soát (CSV)</button></div>
       <div class="kpi" id="kpi">
@@ -447,7 +447,7 @@
       const rows = [["Mã đơn", "Ngày", "Mã hội viên", "Người mua", "Đơn vị", "Loại", "Mã giới thiệu", "Thực thu", "Ưu đãi", "Hoa hồng GT", "Quỹ TW", "Quỹ chi hội", "Nền tảng"]]
         .concat(os.map((o) => [o.id, new Date(o.t).toLocaleDateString("vi-VN"), o.hv, o.ten, donViName(o.donVi), o.mode === "si" ? "Sỉ" : "Lẻ", o.gt, o.tong, o.tach.uuDai, o.tach.gioiThieu, o.tach.quyTW, o.tach.quyChiHoi, o.tach.nenTang]));
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + rows.map((r) => r.map(q).join(",")).join("\n")], { type: "text/csv" }));
-      a.download = "doi-soat-cho-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click(); log("Tải bảng đối soát", dsKy);
+      a.download = "doi-soat-tienich-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click(); log("Tải bảng đối soát", dsKy);
     };
   }
 
@@ -458,11 +458,11 @@
     (ROUTES[route] || viewHome)(arg);
   }
   if (S.needSeed) { delete S.needSeed; seedOrders(); save(); }
-  /* Đường dẫn giới thiệu: .../cho/?gt=HV0004 */
+  /* Đường dẫn giới thiệu: .../tien-ich/?gt=HV0004 */
   const gtParam = new URLSearchParams(location.search).get("gt");
   if (gtParam && gtParam.toUpperCase() !== S.gt) {
     const g = member(gtParam);
-    if (active(g) && g.id !== S.session) { S.gt = g.id; save(); log("Mở Chợ qua đường dẫn giới thiệu", g.id); }
+    if (active(g) && g.id !== S.session) { S.gt = g.id; save(); log("Mở Trang Tiện ích qua đường dẫn giới thiệu", g.id); }
   }
   window.addEventListener("hashchange", render);
   render();

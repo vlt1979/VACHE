@@ -23,7 +23,7 @@ Preview URL: https://vlt1979.github.io/vache/
   duyệt bài, hội viên (loại / chức danh / đơn vị), phân quyền, nhật ký. Mở: `<địa chỉ trang>/quan-tri/`.
   Bản trình diễn: dữ liệu lưu trong trình duyệt.
 - `api/` — máy chủ AI trung gian (Cloudflare Worker + Claude). Xem `api/README.md`.
-- `docs/` — báo cáo kỹ thuật, chiến lược Chợ Sức khỏe, kịch bản họp.
+- `docs/` — báo cáo kỹ thuật, chiến lược Trang Tiện ích Hội viên, kịch bản họp.
 
 ## Notes
 - Static site: "Đăng nhập" and the membership form display as on the original but have no

@@ -1,13 +1,14 @@
-/* Chợ Sức khỏe VACHE — CẤU HÌNH (bản trình diễn).
- * Mọi tỷ lệ dưới đây là GIẢ ĐỊNH để đàm phán, lấy theo docs/CHIEN-LUOC-CHO-VACHE.md mục 5.
- * Sửa số ở đây là cả Chợ và màn "Đối soát Chợ" đổi theo — không cần sửa code.
+/* Trang Tiện ích Hội viên VACHE — CẤU HÌNH (bản trình diễn).
+ * Tên miền chính thức do Hội chọn và nhập ở trang quản trị (Cài đặt → Trang Tiện ích của Hội viên).
+ * Mọi tỷ lệ dưới đây là GIẢ ĐỊNH để đàm phán, lấy theo docs/CHIEN-LUOC-TIEN-ICH-VACHE.md mục 5.
+ * Sửa số ở đây là cả Trang Tiện ích và màn "Đối soát Tiện ích" đổi theo — không cần sửa code.
  *
  * LƯU Ý BẢO MẬT: repo đang công khai. Phần "nenTang" (tỷ lệ của công ty vận hành) chỉ được hiển thị
  * trong màn Đối soát (có kiểm tra quyền). Bản chính thức phải chuyển toàn bộ khối "phanChia" lên máy chủ.
  * Toàn bộ sản phẩm, giá, nhà cung cấp, hồ sơ pháp lý là DỮ LIỆU MẪU, không phải sản phẩm thật.
  */
 window.CHO_CONFIG = {
-  donViVanHanh: "Công ty vận hành sàn (tên mẫu — chưa thành lập)",
+  donViVanHanh: "Công ty vận hành nền tảng (tên mẫu — chưa thành lập)",
 
   /* Phân chia giá trị — tỷ lệ trên giá trị dòng hàng.
    * Bán lẻ: tính trên GIÁ NIÊM YẾT. Bán sỉ: tính trên GIÁ SỈ thực trả. */

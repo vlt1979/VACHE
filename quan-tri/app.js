@@ -28,8 +28,8 @@
   }
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || freshState(); } catch (e) { S = freshState(); }
-  /* Nâng cấp dữ liệu cũ: quyền mới khai báo trong seed.js (ví dụ "cho.doisoat") được cấp cho vai trò mặc định đúng một lần. */
-  S.knownPerms = S.knownPerms || SEED.permissions.filter(([p]) => p !== "cho.doisoat").map(([p]) => p);
+  /* Nâng cấp dữ liệu cũ: quyền mới khai báo trong seed.js (ví dụ "tienich.doisoat") được cấp cho vai trò mặc định đúng một lần. */
+  S.knownPerms = S.knownPerms || SEED.permissions.filter(([p]) => p !== "tienich.doisoat").map(([p]) => p);
   SEED.permissions.forEach(([p]) => {
     if (S.knownPerms.includes(p)) return;
     Object.keys(SEED.matrix).forEach((r) => { if (SEED.matrix[r].includes(p) && S.matrix[r] && !S.matrix[r].includes(p)) S.matrix[r].push(p); });
@@ -240,6 +240,13 @@
   }
 
   /* ================= Khung trang ================= */
+  /* Địa chỉ Trang Tiện ích Hội viên: tên miền do Hội chọn (nhập ở Cài đặt). Chưa có thì mở bản trình diễn trong repo. */
+  const tienIchUrl = () => {
+    const d = (S.settings.tienIchDomain || "").trim();
+    if (!d) return "../tien-ich/";
+    const u = /^https?:\/\//i.test(d) ? d : "https://" + d;
+    return u.endsWith("/") ? u : u + "/";
+  };
   const NAV = [
     ["Công việc", null],
     ["tong-quan", "🏠", "Trang chính", null],
@@ -249,9 +256,9 @@
     ["hoi-vien", "👥", "Hội viên", "member.view"],
     ["doanh-nghiep", "🏢", "Doanh nghiệp", "member.view"],
     ["to-chuc", "🏛", "Cơ cấu tổ chức", "member.view"],
-    ["Chợ Sức khỏe", null],
-    ["cho", "🏪", "Mở Chợ Sức khỏe", null, "../cho/"],
-    ["doi-soat-cho", "📊", "Đối soát Chợ", "cho.doisoat", "../cho/#/doi-soat"],
+    ["Trang Tiện ích Hội viên", null],
+    ["tien-ich", "🏠", "Mở Trang Tiện ích", null, () => tienIchUrl()],
+    ["doi-soat-tienich", "📊", "Đối soát Tiện ích", "tienich.doisoat", () => tienIchUrl() + "#/doi-soat"],
     ["Hệ thống", null],
     ["phan-quyen", "🔐", "Phân quyền", "user.manage"],
     ["nhat-ky", "📜", "Nhật ký", "log.view"],
@@ -264,7 +271,7 @@
     const nav = NAV.map((n, i) => {
       if (n[1] === null) { const next = NAV.slice(i + 1); const end = next.findIndex((x) => x[1] === null); const items = end < 0 ? next : next.slice(0, end); return items.some((x) => !x[3] || can(x[3])) ? `<div class="grp">${n[0]}</div>` : ""; }
       const [id, ic, label, perm, href] = n; if (perm && !can(perm)) return "";
-      if (href) return `<a href="${href}" data-ext="${id}"><span class="ic">${ic}</span>${label}<span class="badge" style="background:#eef1f5;color:#334155">↗</span></a>`;
+      if (href) return `<a href="${esc(href())}" data-ext="${id}" ${id === "tien-ich" ? 'target="_blank" rel="noopener"' : ""}><span class="ic">${ic}</span>${label}<span class="badge" style="background:#eef1f5;color:#334155">↗</span></a>`;
       const badge = id === "duyet" && pending ? `<span class="badge">${pending}</span>` : id === "hoi-vien" && pendingHV && can("member.approve") ? `<span class="badge">${pendingHV}</span>` : "";
       return `<a href="#/${id}" class="${route === id ? "on" : ""}"><span class="ic">${ic}</span>${label}${badge}</a>`;
     }).join("");
@@ -671,10 +678,10 @@
 
   /* ================= Nhật ký ================= */
   function viewLog(m) {
-    /* Gộp nhật ký của Chợ Sức khỏe (cho/, cùng trình duyệt) để Hội thấy mọi thao tác ở một chỗ. */
-    let choLog = []; try { choLog = (JSON.parse(localStorage.getItem("vache-cho-v1")) || {}).log || []; } catch (e) { /* bỏ qua */ }
-    const all = S.log.concat(choLog).sort((a, b) => b.t - a.t);
-    m.innerHTML = `<h1>Nhật ký thao tác</h1><p class="lead">Ai làm gì, lúc nào — để minh bạch và dễ truy vết. Gồm cả thao tác ở Chợ Sức khỏe.</p>${all.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Thao tác</th><th>Chi tiết</th></tr></thead><tbody>${all.slice(0, 200).map((l) => `<tr><td style="white-space:nowrap">${fmtDate(l.t)}</td><td>${esc(l.user)}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="card"><p>Chưa có thao tác nào.</p></div>`}`;
+    /* Gộp nhật ký của Trang Tiện ích Hội viên (tien-ich/, cùng trình duyệt) để Hội thấy mọi thao tác ở một chỗ. */
+    let tiLog = []; try { tiLog = (JSON.parse(localStorage.getItem("vache-tienich-v1")) || {}).log || []; } catch (e) { /* bỏ qua */ }
+    const all = S.log.concat(tiLog).sort((a, b) => b.t - a.t);
+    m.innerHTML = `<h1>Nhật ký thao tác</h1><p class="lead">Ai làm gì, lúc nào — để minh bạch và dễ truy vết. Gồm cả thao tác ở Trang Tiện ích Hội viên.</p>${all.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Thao tác</th><th>Chi tiết</th></tr></thead><tbody>${all.slice(0, 200).map((l) => `<tr><td style="white-space:nowrap">${fmtDate(l.t)}</td><td>${esc(l.user)}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="card"><p>Chưa có thao tác nào.</p></div>`}`;
   }
 
   /* ================= Cài đặt ================= */
@@ -682,7 +689,12 @@
     const setPicker = aiPicker();
     m.innerHTML = `<h1>Cài đặt</h1>
       <div class="card"><h2 style="margin-top:0">🔠 Cỡ chữ</h2><div class="row">${[["", "Vừa"], ["lon", "Lớn"], ["rat-lon", "Rất lớn"]].map(([k, l]) => `<button class="chip ${S.settings.size === k ? "on" : ""}" data-size="${k}">${l}</button>`).join("")}</div></div>
-      ${can("settings") ? `<div class="card" style="margin-top:16px"><h2 style="margin-top:0">🤖 Kết nối trợ lý AI</h2>
+      ${can("settings") ? `<div class="card" style="margin-top:16px"><h2 style="margin-top:0">🏠 Trang Tiện ích của Hội viên</h2>
+        <p class="lead">Tên miền chính thức do Hội quyết định. Nút “Mở Trang Tiện ích” ở menu sẽ đi tới địa chỉ này. Để trống = mở bản trình diễn.</p>
+        <label class="f" for="tiDomain">Tên miền Trang Tiện ích <small>(ví dụ: tienich.suckhoecongdong.net.vn)</small></label>
+        <div class="row" style="flex-wrap:nowrap"><input class="inp" id="tiDomain" value="${esc(S.settings.tienIchDomain || "")}" placeholder="Chưa chọn — đang dùng bản trình diễn"><button class="btn" id="saveTI">Lưu</button></div>
+        <p class="lead" style="margin:8px 0 0">Đang mở tới: <b id="tiNow">${esc(tienIchUrl())}</b></p></div>
+      <div class="card" style="margin-top:16px"><h2 style="margin-top:0">🤖 Kết nối trợ lý AI</h2>
         <p class="lead">Chọn trợ lý mặc định. Khóa API của Claude, ChatGPT, Gemini nằm trên máy chủ trung gian (xem <code>api/README.md</code>), không bao giờ nằm trên trình duyệt.</p>
         <label class="f">Trợ lý AI mặc định</label><div style="max-width:440px">${setPicker.html}</div>
         <div class="row" style="margin-top:10px">${Object.entries(PROVIDERS).map(([k, p]) => `<span class="tag ${!aiConnected() ? "t-draft" : S.settings.providers?.[k] ? "t-ok" : "t-rej"}"><span class="dot" style="background:${p.mau};width:10px;height:10px"></span>${p.ten}: ${!aiConnected() ? "chưa kết nối" : S.settings.providers?.[k] ? "sẵn sàng" : "chưa cài khóa"}</span>`).join("")}</div>
@@ -694,6 +706,11 @@
     $$("[data-size]", m).forEach((b) => b.onclick = () => { S.settings.size = b.dataset.size; document.documentElement.dataset.size = S.settings.size; save(); render(); });
     if (!can("settings")) return;
     setPicker.mount(m);
+    $("#saveTI", m).onclick = () => {
+      const v = $("#tiDomain", m).value.trim().replace(/\s+/g, "");
+      if (v && !/^(https?:\/\/)?[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(v)) { toast("Tên miền chưa đúng dạng, ví dụ: tienich.suckhoecongdong.net.vn"); return; }
+      S.settings.tienIchDomain = v; save(); log("Đổi tên miền Trang Tiện ích", v || "(bản trình diễn)"); toast("Đã lưu tên miền Trang Tiện ích."); render();
+    };
     $("#saveAI", m).onclick = async () => { S.settings.aiEndpoint = $("#ep", m).value.trim(); S.settings.aiToken = $("#tk", m).value.trim(); save(); log("Đổi cài đặt AI"); await refreshProviders(); toast("Đã lưu."); render(); };
     $("#testAI", m).onclick = async () => { S.settings.aiEndpoint = $("#ep", m).value.trim(); S.settings.aiToken = $("#tk", m).value.trim(); save(); $("#aiRes", m).textContent = "⏳"; await refreshProviders(); try { const r = await ai("chinh_ta", "xin chao hoi vien ."); $("#aiRes", m).textContent = "✅ " + r.slice(0, 60); } catch (e) { $("#aiRes", m).textContent = "❌ " + e.message; } };
     $("#bk", m).onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...S, session: null }, null, 1)], { type: "application/json" })); a.download = "vache-quan-tri-saoluu-" + new Date().toISOString().slice(0, 10) + ".json"; a.click(); log("Tải bản sao lưu"); };
