@@ -31,7 +31,7 @@ a{color:var(--brand-ink)}
 .menu-toggle{display:none}
 
 .layout{display:grid;grid-template-columns:270px 1fr;min-height:calc(100vh - 68px)}
-.side{background:var(--surface);border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:68px;height:calc(100vh - 68px);overflow:auto}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:14px 10px 100px;position:sticky;top:68px;height:calc(100vh - 68px);overflow:auto}
 .side a{display:flex;align-items:center;gap:12px;padding:13px 14px;margin:3px 0;border-radius:12px;text-decoration:none;color:var(--fg);font-weight:600;font-size:.92em}
 .side a:hover{background:var(--brand-tint)}
 .side a.on{background:var(--brand);color:#fff}

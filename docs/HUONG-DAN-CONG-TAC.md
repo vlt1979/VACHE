@@ -28,7 +28,13 @@ Dành cho thành viên nhóm và trợ lý AI (Claude của người khác) tham
 - ✅ `api/`: Worker gọi Claude (SDK chính thức) / ChatGPT / Gemini (REST). Chưa triển khai — cần khóa thật.
 - ✅ `tests/quan-tri.e2e.cjs`: kiểm thử đầu-cuối.
 - ⏳ Chưa có source Astro gốc; chưa có cơ sở dữ liệu thật; “Duyệt & đăng” chưa tự lên trang công khai.
-- ⏳ App Chợ Sức khỏe: làm ở **phiên/nhánh riêng** (`claude/cho-suc-khoe-app`), thư mục dự kiến `cho/`.
+- ✅ `cho/`: **bản trình diễn App “Chợ Sức khỏe VACHE”** (nhánh `claude/cho-suc-khoe-app`) — giao diện điện thoại trước; danh mục + 10 sản phẩm **mẫu**,
+  giá niêm yết / giá hội viên; đăng nhập bằng mã hội viên (đọc dữ liệu trang quản trị hoặc `seed.js`); **mã giới thiệu = mã hội viên** (`?gt=HV…`);
+  giỏ hàng mua lẻ / mua sỉ theo bậc số lượng; thanh toán VietQR/COD **mô phỏng**; điểm thưởng trừ hội phí; màn **Đối soát Chợ** (Quỹ TW, từng chi hội,
+  hoa hồng 1 tầng, tải CSV) — chỉ mở cho quyền mới `cho.doisoat`. Tỷ lệ phân chia, bậc giá sỉ, điểm, hội phí: sửa ở `cho/config.js`.
+- ✅ `quan-tri/`: thêm nhóm menu “Chợ Sức khỏe” (Mở Chợ, Đối soát Chợ), quyền `cho.doisoat` (Quản trị hệ thống, Chỉ xem); Nhật ký gộp thao tác ở Chợ.
+- ✅ `tests/cho.e2e.cjs`: kiểm thử đầu-cuối Chợ (giá, mã giới thiệu, sỉ, điểm → hội phí, đối soát, phân quyền, ranh giới pháp lý trên giao diện).
+- ⚠️ Repo công khai: tỷ lệ của nền tảng đang nằm trong `cho/config.js` và `docs/CHIEN-LUOC-CHO-VACHE.md` — bản chính thức phải chuyển lên máy chủ.
 
 ## 4. Việc tiếp theo (ai nhận thì ghi tên vào PR)
 | # | Việc | Ghi chú |
@@ -39,7 +45,10 @@ Dành cho thành viên nhóm và trợ lý AI (Claude của người khác) tham
 | 4 | “Duyệt & đăng” → commit bài vào repo → web tự build | Cần source Astro hoặc khung dựng lại |
 | 5 | CSDL Liên chi hội / Chi hội / Viện / Trung tâm / VPĐD / DN + chế độ báo cáo online | Theo mục I.3 văn bản yêu cầu của Hội |
 | 6 | Hội phí online (VietQR) + nhắc tự động qua Zalo OA | Mục I.5 |
-| 7 | App Chợ Sức khỏe | Phiên riêng, xem `docs/CHIEN-LUOC-CHO-VACHE.md` |
+| 7 | Chợ: đưa lên thật — API đơn hàng/sản phẩm của Droppii hoặc nhà cung cấp, CSDL đơn hàng, cổng VietQR đứng tên công ty vận hành | Bản trình diễn đã có ở `cho/`; giữ cấu trúc đơn hàng (`tach`) trong `cho/cho.js` |
+| 8 | Chợ: chuyển `phanChia` trong `cho/config.js` lên máy chủ, Đối soát đọc từ máy chủ | Repo công khai — không để tỷ lệ nội bộ ở trình duyệt |
+| 9 | Chợ: Zalo Mini App dùng lại giao diện `cho/`; đăng nhập OTP thay nhập mã | Kênh ưu tiên theo chiến lược |
+| 10 | Chợ: quy trình Hội đồng thẩm định duyệt sản phẩm + tải hồ sơ pháp lý trong trang quản trị | Hiện hồ sơ pháp lý là dữ liệu mẫu trong `config.js` |
 
 ## 5. Cách làm việc với Claude trên repo này
 1. Mở phiên Claude Code trên repo `vlt1979/VACHE` (cần được chủ repo cấp quyền). Claude tự đọc `CLAUDE.md`.

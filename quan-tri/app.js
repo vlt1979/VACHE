@@ -28,6 +28,13 @@
   }
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || freshState(); } catch (e) { S = freshState(); }
+  /* Nâng cấp dữ liệu cũ: quyền mới khai báo trong seed.js (ví dụ "cho.doisoat") được cấp cho vai trò mặc định đúng một lần. */
+  S.knownPerms = S.knownPerms || SEED.permissions.filter(([p]) => p !== "cho.doisoat").map(([p]) => p);
+  SEED.permissions.forEach(([p]) => {
+    if (S.knownPerms.includes(p)) return;
+    Object.keys(SEED.matrix).forEach((r) => { if (SEED.matrix[r].includes(p) && S.matrix[r] && !S.matrix[r].includes(p)) S.matrix[r].push(p); });
+    S.knownPerms.push(p);
+  });
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); }
     catch (e) { toast("Bộ nhớ trình duyệt đã đầy — hãy xóa bớt ảnh hoặc sao lưu dữ liệu ở mục Cài đặt."); }
@@ -242,6 +249,9 @@
     ["hoi-vien", "👥", "Hội viên", "member.view"],
     ["doanh-nghiep", "🏢", "Doanh nghiệp", "member.view"],
     ["to-chuc", "🏛", "Cơ cấu tổ chức", "member.view"],
+    ["Chợ Sức khỏe", null],
+    ["cho", "🏪", "Mở Chợ Sức khỏe", null, "../cho/"],
+    ["doi-soat-cho", "📊", "Đối soát Chợ", "cho.doisoat", "../cho/#/doi-soat"],
     ["Hệ thống", null],
     ["phan-quyen", "🔐", "Phân quyền", "user.manage"],
     ["nhat-ky", "📜", "Nhật ký", "log.view"],
@@ -253,7 +263,8 @@
     const pendingHV = S.members.filter((m) => m.trangThai === "cho-duyet").length;
     const nav = NAV.map((n, i) => {
       if (n[1] === null) { const next = NAV.slice(i + 1); const end = next.findIndex((x) => x[1] === null); const items = end < 0 ? next : next.slice(0, end); return items.some((x) => !x[3] || can(x[3])) ? `<div class="grp">${n[0]}</div>` : ""; }
-      const [id, ic, label, perm] = n; if (perm && !can(perm)) return "";
+      const [id, ic, label, perm, href] = n; if (perm && !can(perm)) return "";
+      if (href) return `<a href="${href}" data-ext="${id}"><span class="ic">${ic}</span>${label}<span class="badge" style="background:#eef1f5;color:#334155">↗</span></a>`;
       const badge = id === "duyet" && pending ? `<span class="badge">${pending}</span>` : id === "hoi-vien" && pendingHV && can("member.approve") ? `<span class="badge">${pendingHV}</span>` : "";
       return `<a href="#/${id}" class="${route === id ? "on" : ""}"><span class="ic">${ic}</span>${label}${badge}</a>`;
     }).join("");
@@ -660,7 +671,10 @@
 
   /* ================= Nhật ký ================= */
   function viewLog(m) {
-    m.innerHTML = `<h1>Nhật ký thao tác</h1><p class="lead">Ai làm gì, lúc nào — để minh bạch và dễ truy vết.</p>${S.log.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Thao tác</th><th>Chi tiết</th></tr></thead><tbody>${S.log.slice(0, 200).map((l) => `<tr><td style="white-space:nowrap">${fmtDate(l.t)}</td><td>${esc(l.user)}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="card"><p>Chưa có thao tác nào.</p></div>`}`;
+    /* Gộp nhật ký của Chợ Sức khỏe (cho/, cùng trình duyệt) để Hội thấy mọi thao tác ở một chỗ. */
+    let choLog = []; try { choLog = (JSON.parse(localStorage.getItem("vache-cho-v1")) || {}).log || []; } catch (e) { /* bỏ qua */ }
+    const all = S.log.concat(choLog).sort((a, b) => b.t - a.t);
+    m.innerHTML = `<h1>Nhật ký thao tác</h1><p class="lead">Ai làm gì, lúc nào — để minh bạch và dễ truy vết. Gồm cả thao tác ở Chợ Sức khỏe.</p>${all.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Thao tác</th><th>Chi tiết</th></tr></thead><tbody>${all.slice(0, 200).map((l) => `<tr><td style="white-space:nowrap">${fmtDate(l.t)}</td><td>${esc(l.user)}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="card"><p>Chưa có thao tác nào.</p></div>`}`;
   }
 
   /* ================= Cài đặt ================= */

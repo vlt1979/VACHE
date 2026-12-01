@@ -1,0 +1,86 @@
+/* Chợ Sức khỏe VACHE — dùng chung token & thành phần của quan-tri/app.css. Điện thoại trước. */
+body{background:var(--bg)}
+.ctop{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.ctop .in{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+.ctop.wide .in{max-width:1100px}
+.ctop img{width:46px;height:46px;border-radius:50%;background:#fff;flex:none}
+.ctop .t1{font-weight:800;line-height:1.2}
+.ctop .t2{font-size:.72em;opacity:.95}
+.ctop .sp{flex:1}
+.ctop a.iconbtn{text-decoration:none;display:inline-flex;align-items:center}
+.app{max-width:600px;margin:0 auto;padding:16px 16px 190px}
+.app.wide{max-width:1100px}
+.demo-bar{background:var(--accent);color:var(--accent-ink);font-weight:700;text-align:center;padding:6px 12px;font-size:.8em}
+
+/* Thanh điều hướng dưới */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:2px solid var(--line);display:flex;justify-content:center;box-shadow:0 -4px 14px rgba(15,23,42,.08)}
+.bnav .in{display:grid;grid-template-columns:repeat(4,1fr);max-width:600px;width:100%}
+.bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:68px;text-decoration:none;color:var(--fg);font-weight:700;font-size:.78em;position:relative}
+.bnav a .ic{font-size:1.5em;line-height:1}
+.bnav a.on{color:var(--brand);background:var(--brand-tint)}
+.bnav .badge{position:absolute;top:6px;right:calc(50% - 30px);background:var(--brand);color:#fff;border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center;font-size:.85em;padding:0 6px}
+
+.legal-foot{margin-top:28px;padding:14px 16px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:.86em;color:var(--muted)}
+.legal-foot b{color:var(--fg)}
+
+/* Chế độ mua */
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.mode button{min-height:60px;border:2px solid var(--line-strong);background:#fff;border-radius:14px;font-weight:800;cursor:pointer;line-height:1.2}
+.mode button small{display:block;font-weight:500;font-size:.72em;color:var(--muted)}
+.mode button.on{border-color:var(--brand);background:var(--brand);color:#fff}
+.mode button.on small{color:#ffe9eb}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;margin:0 -16px;padding-left:16px;padding-right:16px}
+.cats .chip{flex:none}
+
+/* Thẻ sản phẩm */
+.pcard{display:grid;grid-template-columns:76px 1fr;gap:14px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
+.pcard .pic{width:76px;height:76px;border-radius:14px;background:var(--accent-tint);display:grid;place-items:center;font-size:2.4em}
+.pcard h3{font-size:1em;margin:0 0 2px;line-height:1.3}
+.pcard h3 a{color:var(--fg);text-decoration:none}
+.pcard .by{font-size:.8em;color:var(--muted);margin-bottom:6px}
+.pcard .acts{grid-column:1/-1;display:flex;gap:8px}
+.pcard .acts .btn{flex:1}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.price .ny{color:var(--muted);font-size:.9em}
+.price .ny.cut{text-decoration:line-through}
+.price .hv{color:var(--brand);font-weight:800;font-size:1.15em}
+.price .lb{font-size:.75em;font-weight:700;color:var(--brand-ink);background:var(--brand-tint);border-radius:999px;padding:1px 10px}
+.hoso{border:2px solid var(--info);background:var(--info-tint);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:.9em;color:var(--info)}
+.hoso b{display:block}
+.pic-lg{height:150px;border-radius:18px;background:var(--accent-tint);display:grid;place-items:center;font-size:4.5em;margin-bottom:12px}
+
+/* Bộ tăng giảm số lượng */
+.stepper{display:inline-flex;align-items:center;border:2px solid var(--line-strong);border-radius:12px;overflow:hidden;background:#fff}
+.stepper button{width:52px;height:52px;border:0;background:var(--surface-2);font-size:1.3em;font-weight:800;cursor:pointer}
+.stepper input{width:72px;height:52px;border:0;text-align:center;font-weight:800;font-size:1.05em}
+.cline{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.cline .top{display:flex;gap:10px;align-items:flex-start}
+.cline .top b{flex:1;line-height:1.3}
+.cline .bot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.sum{background:#fff;border:2px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.sum .r{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.sum .r.big{font-size:1.2em;font-weight:800;border-top:2px solid var(--line);margin-top:6px;padding-top:10px}
+.sum .r.save{color:var(--ok);font-weight:700}
+
+/* Thanh toán */
+.pay{display:grid;gap:10px}
+.pay label{display:flex;gap:12px;align-items:center;border:2px solid var(--line-strong);border-radius:14px;padding:12px 14px;background:#fff;cursor:pointer;min-height:64px}
+.pay label.on{border-color:var(--brand);background:var(--brand-tint)}
+.pay input{width:26px;height:26px;accent-color:var(--brand)}
+.qr{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:2px dashed var(--brand);border-radius:16px;padding:16px;margin:12px 0;text-align:center}
+.qr svg{width:210px;height:210px}
+.qr .wm{font-weight:800;color:var(--brand)}
+
+.big-num{font-size:2em;font-weight:800;line-height:1.1;color:var(--brand)}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:1.3em;letter-spacing:1px;background:var(--accent-tint);border:2px dashed #e5c400;border-radius:10px;padding:4px 14px;display:inline-block}
+.tiers{width:100%;border-collapse:collapse;margin:6px 0}
+.tiers td,.tiers th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;font-size:.9em}
+
+/* Đối soát */
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kpi .card{padding:14px 16px}
+.kpi .lb{color:var(--muted);font-size:.85em}
+.kpi .v{font-size:1.45em;font-weight:800;line-height:1.2}
+.num{text-align:right!important;white-space:nowrap}
+.internal{border:2px dashed var(--warn);background:var(--warn-tint);border-radius:var(--radius);padding:14px 16px}
+@media (min-width:1000px){.tbl-wrap{overflow:visible}}

@@ -59,7 +59,8 @@ const ok = (cond, msg) => { console.log((cond ? "  ✔ " : "  ✘ ") + msg); if 
   console.log("Quản trị: phân quyền, nhật ký, cài đặt AI");
   await relogin("Văn phòng TW Hội");
   await p.click('a[href="#/phan-quyen"]'); await p.waitForSelector(".matrix input");
-  ok((await p.$$(".matrix input")).length === 14 * 5, "ma trận 14 quyền × 5 vai trò");
+  ok((await p.$$(".matrix input")).length === 15 * 5, "ma trận 15 quyền × 5 vai trò");
+  ok(await p.isVisible('#side a[data-ext="doi-soat-cho"]'), "menu quản trị có mục Đối soát Chợ");
   await p.click('a[href="#/nhat-ky"]'); await p.waitForSelector("h1:has-text('Nhật ký')");
   ok((await p.$$("tbody tr")).length > 5, "nhật ký có ghi thao tác");
   await p.click('a[href="#/cai-dat"]'); await p.waitForSelector("h1:has-text('Cài đặt')");

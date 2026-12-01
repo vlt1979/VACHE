@@ -21,14 +21,15 @@ window.VACHE_SEED = {
     ["biz.edit",     "Sửa danh bạ doanh nghiệp"],
     ["user.manage",  "Quản lý tài khoản & phân quyền"],
     ["log.view",     "Xem nhật ký thao tác"],
-    ["settings",     "Cài đặt hệ thống, AI"]
+    ["settings",     "Cài đặt hệ thống, AI"],
+    ["cho.doisoat",  "Xem đối soát Chợ Sức khỏe"]
   ],
   matrix: {
-    quan_tri:   ["post.create","post.edit_any","post.approve","post.publish","media.upload","member.view","member.edit","member.approve","member.fee","org.edit","biz.edit","user.manage","log.view","settings"],
+    quan_tri:   ["post.create","post.edit_any","post.approve","post.publish","media.upload","member.view","member.edit","member.approve","member.fee","org.edit","biz.edit","user.manage","log.view","settings","cho.doisoat"],
     duyet_bai:  ["post.create","post.edit_any","post.approve","post.publish","media.upload","member.view","log.view"],
     bien_tap:   ["post.create","media.upload"],
     quan_ly_hv: ["member.view","member.edit","member.approve","member.fee","biz.edit"],
-    xem:        ["member.view","log.view"]
+    xem:        ["member.view","log.view","cho.doisoat"]
   },
   users: [
     { id: "u1", ten: "Văn phòng TW Hội", chucvu: "Quản trị hệ thống", role: "quan_tri", donvi: "Cơ quan TW Hội", sdt: "0868 871 676", active: true },
