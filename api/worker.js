@@ -28,6 +28,7 @@ const TASKS = {
 Nếu không có vấn đề, trả về một dòng ✅.` },
   viet_tu_y: { max: 4000, prompt: "Từ các ý chính sau, viết một bản tin 150–300 từ cho trang web của Hội. Chỉ dùng thông tin có trong ý chính. Trả về HTML gồm các thẻ <p> (có thể dùng <h2> cho tiêu đề phụ), không có thẻ khác." },
   chu_thich_anh: { max: 500, prompt: "Viết một câu chú thích ảnh (tối đa 30 từ) cho ảnh hoạt động của Hội, bắt đầu bằng 'Ảnh: '. Mô tả đúng những gì thấy trong ảnh, không đoán tên người." },
+  soan_tin: { max: 1000, prompt: "Viết lại tin nhắn sau gửi hội viên cao tuổi: lễ phép, ấm áp, ngắn gọn (dưới 80 từ), xưng hô trang trọng. Giữ nguyên mọi chỗ trong ngoặc nhọn như {ten}, {sotien}, {nam}, {han} và mọi dấu “…” cần điền." },
   hoi_dap: { max: 1000, prompt: `Trả lời câu hỏi về cách dùng trang quản trị VACHE, tối đa 6 bước đánh số, lời lẽ lễ phép, đơn giản.
 Chức năng có: Viết bài mới (gõ hoặc bấm 🎤 nói thành chữ; khung vàng Trợ lý AI: sửa chính tả, viết lại dễ đọc, viết sapo, gợi ý tiêu đề, kiểm tra trước khi đăng, viết bài từ ý chính), chọn Ảnh đại diện (xoay, làm sáng, cắt khung, tự nén), Lưu nháp, Gửi duyệt; Duyệt bài (Duyệt & đăng hoặc Trả lại kèm lời nhắn); Hội viên (thêm, sửa, lọc theo loại hội viên/chức danh/đơn vị, xuất và nhập Excel, nhắc hội phí); Doanh nghiệp; Cơ cấu tổ chức; Phân quyền (chỉ Quản trị hệ thống); Nhật ký; Cài đặt cỡ chữ.
 Nếu câu hỏi ngoài phạm vi, đề nghị gọi Văn phòng TW Hội 0868 871 676.` }

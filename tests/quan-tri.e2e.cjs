@@ -59,7 +59,30 @@ const ok = (cond, msg) => { console.log((cond ? "  ✔ " : "  ✘ ") + msg); if 
   console.log("Quản trị: phân quyền, nhật ký, cài đặt AI");
   await relogin("Văn phòng TW Hội");
   await p.click('a[href="#/phan-quyen"]'); await p.waitForSelector(".matrix input");
-  ok((await p.$$(".matrix input")).length === 14 * 5, "ma trận 14 quyền × 5 vai trò");
+  ok((await p.$$(".matrix input")).length === 17 * 5, "ma trận 17 quyền × 5 vai trò");
+
+  console.log("03 · Chính sách hội phí");
+  await p.click('a[href="#/hoi-phi"]'); await p.waitForSelector("#saveP");
+  ok((await p.textContent("#main")).includes("Hội viên từ 80 tuổi"), "có diện miễn giảm theo tuổi");
+  await p.fill("#m-chinh-thuc-ca-nhan", "250000");
+  await p.click("#saveP"); await p.click("#ok"); await p.waitForSelector("#saveP");
+  ok((await p.inputValue("#m-chinh-thuc-ca-nhan")).replace(/\D/g, "") === "250000", "lưu mức hội phí mới");
+  ok((await p.textContent("#main")).includes("125.000"), "hội viên 81 tuổi được giảm 50% (125.000 đ)");
+  await p.screenshot({ path: SHOTS + "hoi-phi.png", fullPage: true });
+
+  console.log("05 · Liên lạc & nhắc phí");
+  await p.click('a[href="#/lien-lac"]'); await p.waitForSelector("#send");
+  ok((await p.textContent("#prev")).includes("250.000"), "xem trước tin có số tiền riêng từng người");
+  await p.click("#send"); await p.click("#ok"); await p.waitForSelector("#send");
+  ok((await p.$$("table.tbl tbody tr")).length === 1, "lịch sử ghi 1 lần gửi");
+  await p.screenshot({ path: SHOTS + "lien-lac.png", fullPage: true });
+
+  console.log("07 · Báo cáo & thống kê");
+  await p.click('a[href="#/bao-cao"]'); await p.waitForSelector("#rpTbl");
+  ok((await p.$$(".hb-row")).length > 5, "có biểu đồ hội viên & hội phí");
+  await p.screenshot({ path: SHOTS + "bao-cao.png", fullPage: true });
+  await p.selectOption("#dv", "ch-hn");
+  ok((await p.textContent("#rpTbl tbody tr")).includes("Chi hội Hà Nội"), "lọc báo cáo theo Chi hội Hà Nội");
   await p.click('a[href="#/nhat-ky"]'); await p.waitForSelector("h1:has-text('Nhật ký')");
   ok((await p.$$("tbody tr")).length > 5, "nhật ký có ghi thao tác");
   await p.click('a[href="#/cai-dat"]'); await p.waitForSelector("h1:has-text('Cài đặt')");
