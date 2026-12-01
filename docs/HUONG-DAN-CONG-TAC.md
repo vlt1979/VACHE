@@ -36,12 +36,12 @@ Dành cho thành viên nhóm và trợ lý AI (Claude của người khác) tham
 - ✅ `tien-ich/`: **bản trình diễn App “Trang Tiện ích Hội viên VACHE”** (nhánh `claude/cho-suc-khoe-app`) — giao diện điện thoại trước; danh mục + 10 sản phẩm **mẫu**,
   giá niêm yết / giá hội viên; đăng nhập bằng mã hội viên (đọc dữ liệu trang quản trị hoặc `seed.js`); **mã giới thiệu = mã hội viên** (`?gt=HV…`);
   giỏ hàng mua lẻ / mua sỉ theo bậc số lượng; thanh toán VietQR/COD **mô phỏng**; điểm thưởng trừ hội phí; màn **Đối soát Tiện ích** (Quỹ TW, từng chi hội,
-  hoa hồng 1 tầng, tải CSV) — chỉ mở cho quyền mới `tienich.doisoat`. Tỷ lệ phân chia, bậc giá sỉ, điểm, hội phí: sửa ở `tien-ich/config.js`.
+  hoa hồng 1 tầng, tải CSV) — chỉ mở cho quyền mới `tienich.doisoat`. Bậc giá sỉ, điểm, hội phí, ưu đãi hội viên: sửa ở `tien-ich/config.js`. **Tỷ lệ phân chia không lưu trong repo** — nhập ở màn Đối soát, chỉ lưu trên máy người nhập.
 - ✅ `quan-tri/`: thêm nhóm menu “Trang Tiện ích Hội viên” (Mở Trang Tiện ích, Đối soát Tiện ích), quyền `tienich.doisoat` (Quản trị hệ thống, Chỉ xem); Nhật ký gộp thao tác ở Trang Tiện ích.
 - ✅ `tests/tien-ich.e2e.cjs`: kiểm thử đầu-cuối Trang Tiện ích (giá, mã giới thiệu, sỉ, điểm → hội phí, đối soát, phân quyền, ranh giới pháp lý trên giao diện).
 - ✅ Figma: tệp **“Trang Tiện ích Hội viên VACHE — Màn hình app”** (https://www.figma.com/design/2vojw8Dp7M2LRSSquBE8qN) — ảnh chụp 14 màn hình của app đang chạy (11 điện thoại, 3 máy tính/quản trị) để trình bày với Hội.
 - ✅ Tên miền Trang Tiện ích: Hội nhập ở **Quản trị → Cài đặt → Trang Tiện ích của Hội viên**; nút “Mở Trang Tiện ích” đi tới đó (trống = bản trình diễn `tien-ich/`).
-- ⚠️ Repo công khai: tỷ lệ của nền tảng đang nằm trong `tien-ich/config.js` và `docs/CHIEN-LUOC-TIEN-ICH-VACHE.md` — bản chính thức phải chuyển lên máy chủ.
+- ⚠️ Repo công khai: tỷ lệ phân chia (hoa hồng, Quỹ Hội, công ty đối tác) **không có trong repo**. Lưu ý: lịch sử git của nhánh này và của `main` vẫn còn bản cũ có tỷ lệ — nếu cần xóa hẳn phải viết lại lịch sử (chủ repo quyết định).
 
 ## 4. Việc tiếp theo (ai nhận thì ghi tên vào PR)
 | # | Việc | Ghi chú |
@@ -53,7 +53,7 @@ Dành cho thành viên nhóm và trợ lý AI (Claude của người khác) tham
 | 5 | CSDL Liên chi hội / Chi hội / Viện / Trung tâm / VPĐD / DN + chế độ báo cáo online | Theo mục I.3 văn bản yêu cầu của Hội |
 | 6 | Hội phí online (VietQR) + nhắc tự động qua Zalo OA | Mục I.5 |
 | 7 | Tiện ích: đưa lên thật — API đơn hàng/sản phẩm của Droppii hoặc nhà cung cấp, CSDL đơn hàng, cổng VietQR đứng tên công ty vận hành | Bản trình diễn đã có ở `tien-ich/`; giữ cấu trúc đơn hàng (`tach`) trong `tien-ich/tien-ich.js` |
-| 8 | Tiện ích: chuyển `phanChia` trong `tien-ich/config.js` lên máy chủ, Đối soát đọc từ máy chủ | Repo công khai — tỷ lệ chỉ nhập trên máy/máy chủ, không vào repo |
+| 8 | Tiện ích: đưa tỷ lệ phân chia lên máy chủ (hiện nhập tay ở màn Đối soát, lưu trên trình duyệt) | Repo công khai — tỷ lệ chỉ nhập trên máy/máy chủ, không vào repo |
 | 9 | Tiện ích: Zalo Mini App dùng lại giao diện `tien-ich/`; đăng nhập OTP thay nhập mã | Hội viên đã quen Zalo |
 | 10 | Tiện ích: quy trình Hội đồng thẩm định duyệt sản phẩm + tải hồ sơ pháp lý trong trang quản trị | Hiện hồ sơ pháp lý là dữ liệu mẫu trong `config.js` |
 

@@ -114,7 +114,17 @@ const ok = (cond, msg) => { console.log((cond ? "  ✔ " : "  ✘ ") + msg); if 
   await p.click('#side a[data-ext="doi-soat-tienich"]'); await p.waitForSelector("#kpi");
   ok(p.url().includes("/tien-ich/#/doi-soat"), "menu quản trị mở màn Đối soát Tiện ích");
   await p.click('[data-ky="tat-ca"]'); await p.waitForSelector("#tblQuy");
-  const calc = await p.evaluate(() => { const o = JSON.parse(localStorage.getItem("vache-tienich-v1")).orders; return { n: o.length, quy: o.reduce((s, x) => s + x.tach.quyTW + x.tach.quyChiHoi, 0), hh: o.filter((x) => x.gt === "HV0004").reduce((s, x) => s + x.tach.gioiThieu, 0) }; });
+  ok((await p.textContent("#rateBox")).includes("Chưa nhập tỷ lệ"), "repo không chứa tỷ lệ: chưa nhập thì báo rõ");
+  const RT = { le: { gioiThieu: 10, quyTW: 3, quyChiHoi: 2, nenTang: 14 }, si: { gioiThieu: 2, quyTW: 1, quyChiHoi: 1, nenTang: 8 } }; // tỷ lệ thử, chỉ dùng trong kiểm thử
+  for (const md of ["le", "si"]) for (const [k, v] of Object.entries(RT[md])) await p.fill(`#r-${md}-${k}`, String(v));
+  await p.click("#saveRates"); await p.click("#ok"); await p.waitForFunction(() => document.querySelector("#rateBox").textContent.includes("Đang dùng"));
+  ok(true, "nhập tỷ lệ ở màn Đối soát, lưu trên máy"); await p.click('[data-ky="tat-ca"]'); await p.waitForSelector("#tblQuy");
+  const calc = await p.evaluate((RT) => {
+    const o = JSON.parse(localStorage.getItem("vache-tienich-v1")).orders;
+    const part = (x, k) => Math.round(x.lines.reduce((s, l) => s + (x.mode === "le" ? l.giaNY : l.gia) * l.sl * RT[x.mode][k] / 100, 0));
+    return { n: o.length, quy: o.reduce((s, x) => s + part(x, "quyTW") + part(x, "quyChiHoi"), 0), hh: o.filter((x) => x.gt === "HV0004").reduce((s, x) => s + part(x, "gioiThieu"), 0) };
+  }, RT);
+  ok(!(await p.evaluate(() => Object.keys(window.CHO_CONFIG).includes("phanChia"))), "tệp cấu hình công khai không có tỷ lệ phân chia");
   ok((await text("#kN")).trim() === String(calc.n) && calc.n === 9, "đếm đủ 9 đơn (7 mẫu + 2 mới)");
   ok((await text("#tongQuy")).includes(calc.quy.toLocaleString("vi-VN")), "tổng Quỹ VACHE khớp với từng đơn");
   ok((await text("#tblQuy")).includes("Chi hội Hải Phòng") && (await text("#tblQuy")).includes("Quỹ Trung ương Hội"), "phần trích theo TW và từng chi hội");

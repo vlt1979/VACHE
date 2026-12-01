@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const SEED = window.VACHE_SEED, C = window.CHO_CONFIG;
-  const KEY = "vache-tienich-v1", ADMIN_KEY = "vache-admin-v1";
+  const KEY = "vache-tienich-v1", ADMIN_KEY = "vache-admin-v1", RATE_KEY = "vache-tienich-tyle";
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -44,7 +44,7 @@
 
   /* ================= Giá & phân chia ================= */
   const sp = (id) => C.sanPham.find((p) => p.id === id);
-  const giaHoiVien = (p) => r1000(p.gia * (1 - C.phanChia.le.uuDaiHoiVien));
+  const giaHoiVien = (p) => r1000(p.gia * (1 - C.uuDaiHoiVien));
   const bacSi = (sl) => [...C.bacGiaSi].reverse().find((b) => sl >= b.tu) || null;
   const giaSi = (p, sl) => { const b = bacSi(sl); return b ? r1000(p.gia * (1 - b.giam)) : null; };
   const minSl = () => (S.mode === "si" ? C.bacGiaSi[0].tu : 1);
@@ -52,9 +52,14 @@
     if (mode === "si") return giaSi(p, sl);
     return active(buyer) ? giaHoiVien(p) : p.gia;
   }
-  /* Tách một đơn thành các phần theo cấu hình (bán lẻ: trên giá niêm yết; bán sỉ: trên giá sỉ thực trả). */
-  function tach(lines, mode, buyer, gt) {
-    const R = C.phanChia[mode], out = { uuDai: 0, gioiThieu: 0, quyTW: 0, quyChiHoi: 0, nenTang: 0 };
+  /* Tỷ lệ phân chia KHÔNG nằm trong repo công khai: nhập ở màn Đối soát, chỉ lưu trong trình duyệt này. */
+  const RATE_FIELDS = [["gioiThieu", "Hoa hồng người giới thiệu (1 tầng)"], ["quyTW", "Quỹ VACHE — Trung ương"], ["quyChiHoi", "Quỹ VACHE — chi hội của người mua"], ["nenTang", "Công ty đối tác vận hành"]];
+  const zeroRates = () => ({ le: { gioiThieu: 0, quyTW: 0, quyChiHoi: 0, nenTang: 0 }, si: { gioiThieu: 0, quyTW: 0, quyChiHoi: 0, nenTang: 0 } });
+  function rates() { try { const r = JSON.parse(localStorage.getItem(RATE_KEY)); if (r && r.le && r.si) return r; } catch (e) { /* bỏ qua */ } return null; }
+  /* Tách một đơn thành các phần theo tỷ lệ hiện hành (bán lẻ: trên giá niêm yết; bán sỉ: trên giá sỉ thực trả). */
+  const tachOf = (o) => tach(o.lines, o.mode, o.gt);
+  function tach(lines, mode, gt) {
+    const R = (rates() || zeroRates())[mode], out = { uuDai: 0, gioiThieu: 0, quyTW: 0, quyChiHoi: 0, nenTang: 0 };
     lines.forEach((l) => {
       const base = mode === "le" ? l.giaNY * l.sl : l.gia * l.sl;
       if (mode === "le") out.uuDai += l.giaNY * l.sl - l.gia * l.sl;
@@ -71,7 +76,7 @@
     const o = {
       id: "DH" + String(S.orders.length + 1).padStart(4, "0"), t: t || Date.now(), hv: buyer ? buyer.id : "", ten: buyer ? buyer.ten : "Khách (chưa đăng nhập)",
       donVi: buyer ? buyer.donVi : "tw", mode, donViMua: donViMua || "", gt: gt || "", tt, lines, tong,
-      tach: tach(lines, mode, buyer, gt), diem: active(buyer) ? Math.floor(tong / C.diem.moiDong) : 0, demo: !!demo
+      diem: active(buyer) ? Math.floor(tong / C.diem.moiDong) : 0, demo: !!demo
     };
     S.orders.push(o); return o;
   }
@@ -150,7 +155,7 @@
   let dmFilter = "", query = "";
   const norm = (x) => String(x).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
   const cardHtml = (p) => `<article class="pcard" data-sp="${p.id}">
-      <a class="pic" href="#/sp/${p.id}" tabindex="-1"><span aria-hidden="true">${p.ic}</span>${S.mode === "le" && !p.tamNgung ? `<span class="off">-${Math.round(C.phanChia.le.uuDaiHoiVien * 100)}%</span>` : ""}</a>
+      <a class="pic" href="#/sp/${p.id}" tabindex="-1"><span aria-hidden="true">${p.ic}</span>${S.mode === "le" && !p.tamNgung ? `<span class="off">-${Math.round(C.uuDaiHoiVien * 100)}%</span>` : ""}</a>
       <div class="body"><h3><a href="#/sp/${p.id}">${esc(p.ten)}</a></h3><div class="by">Sản phẩm của doanh nghiệp hội viên · ${esc(p.ncc)}</div>${priceHtml(p)}</div>
       <div class="acts">${p.tamNgung ? `<button class="btn sm gray" disabled>Tạm ngừng bán</button>` : `<button class="btn sm" data-add="${p.id}">Thêm vào giỏ</button>`}</div>
     </article>`;
@@ -329,7 +334,7 @@
     const conLai = Math.max(0, C.hoiPhiNam - daTru), canDung = Math.min(diem, Math.ceil(conLai / C.diem.giaTriMotDiem));
     const myOrders = S.orders.filter((o) => o.hv === u.id).slice().reverse();
     const refOrders = S.orders.filter((o) => o.gt === u.id);
-    const hh = refOrders.reduce((s, o) => s + o.tach.gioiThieu, 0);
+    const hh = rates() ? refOrders.reduce((s, o) => s + tachOf(o).gioiThieu, 0) : null;
     const link = location.href.split("#")[0].split("?")[0] + "?gt=" + u.id;
     const m = shell("hoi-vien", `<h1>Xin chào, ${esc(u.ten)}</h1>
       <p class="lead">Mã hội viên <b>${esc(u.id)}</b> · ${esc(donViName(u.donVi))} · ${esc(SEED.loaiHoiVien[u.loai] || "")}</p>
@@ -347,7 +352,7 @@
         <p>Mã giới thiệu chính là mã hội viên: <span class="code" id="myCode">${esc(u.id)}</span></p>
         <p class="lead" style="margin:0 0 8px">Gửi đường dẫn cho người thân, bạn bè:</p>
         <div class="row" style="flex-wrap:nowrap"><input class="inp" id="refLink" value="${esc(link)}" readonly><button class="btn gray" id="copy">Sao chép</button></div>
-        <p>Đơn hàng qua lời giới thiệu của tôi: <b>${refOrders.length}</b> · Hoa hồng: <b id="hh">${vnd(hh)}</b></p>
+        <p>Đơn hàng qua lời giới thiệu của tôi: <b>${refOrders.length}</b> · Hoa hồng: <b id="hh">${hh === null ? "đang chờ đối soát" : vnd(hh)}</b></p>
         <div class="notice y" style="margin:0">⚖️ <div>Hoa hồng <b>chỉ 1 tầng</b>: chỉ tính trên đơn của người mua trực tiếp dùng mã của mình. <b>Không</b> có thưởng khi rủ người khác vào Hội hay vào Chợ, <b>không</b> hưởng từ đơn của người mà họ giới thiệu tiếp.</div></div></div>
 
       <h2>🧾 Đơn hàng của tôi (${myOrders.length})</h2>
@@ -394,17 +399,17 @@
     }
     const now = new Date(), y = now.getFullYear(), mo = now.getMonth();
     const inKy = (t) => { const d = new Date(t); if (dsKy === "tat-ca") return true; if (dsKy === "thang") return d.getFullYear() === y && d.getMonth() === mo; const p = new Date(y, mo - 1, 1); return d.getFullYear() === p.getFullYear() && d.getMonth() === p.getMonth(); };
-    const os = S.orders.filter((o) => inKy(o.t));
+    const R0 = rates(), os = S.orders.filter((o) => inKy(o.t)).map((o) => ({ ...o, tach: tachOf(o) }));
     const sum = (f) => os.reduce((s, o) => s + f(o), 0);
     const T = { dt: sum((o) => o.tong), uuDai: sum((o) => o.tach.uuDai), gt: sum((o) => o.tach.gioiThieu), tw: sum((o) => o.tach.quyTW), ch: sum((o) => o.tach.quyChiHoi), nt: sum((o) => o.tach.nenTang) };
     const hpDiem = S.diemDung.filter((x) => inKy(x.t)).reduce((s, x) => s + x.tien, 0);
     const byDv = {}; os.forEach((o) => { const k = o.donVi || "tw"; byDv[k] = byDv[k] || { n: 0, dt: 0, ch: 0 }; byDv[k].n++; byDv[k].dt += o.tong; byDv[k].ch += o.tach.quyChiHoi; });
     const byRef = {}; os.filter((o) => o.gt).forEach((o) => { byRef[o.gt] = byRef[o.gt] || { n: 0, dt: 0, hh: 0 }; byRef[o.gt].n++; byRef[o.gt].dt += o.tong; byRef[o.gt].hh += o.tach.gioiThieu; });
-    const L = C.phanChia.le, Si = C.phanChia.si;
+    const L = (R0 || zeroRates()).le, Si = (R0 || zeroRates()).si;
     const m = shell("quy-dinh", `<p><a href="../quan-tri/">← Về trang quản trị</a></p>
       <h1>📊 Đối soát Tiện ích Hội viên</h1>
       <p class="lead">Số liệu để Hội tự kiểm tra phần trích về Quỹ VACHE. Người xem: <b>${esc(adminUser().ten)}</b>.</p>
-      <div class="notice y">ℹ️ <div><b>Bản trình diễn:</b> đơn hàng là dữ liệu mẫu trong trình duyệt; tỷ lệ là <b>giả định để đàm phán</b> (sửa tại <code>tien-ich/config.js</code>). Hội nhận phần trích dưới dạng <b>phí hợp tác vào Quỹ Hội</b>, không trực tiếp kinh doanh.</div></div>
+      <div class="notice y">ℹ️ <div><b>Bản trình diễn:</b> đơn hàng là dữ liệu mẫu trong trình duyệt; tỷ lệ phân chia nhập ở mục <b>Tỷ lệ phân chia</b> bên dưới, chỉ lưu trên máy này. Hội nhận phần trích dưới dạng <b>phí hợp tác vào Quỹ Hội</b>, không trực tiếp kinh doanh.</div></div>
       <div class="filters">${[["thang", "Tháng này"], ["thang-truoc", "Tháng trước"], ["tat-ca", "Tất cả"]].map(([k, l]) => `<button class="chip ${dsKy === k ? "on" : ""}" data-ky="${k}">${l}</button>`).join("")}
         <span class="sp"></span><button class="btn gray sm" id="csv">⬇ Tải bảng đối soát (CSV)</button></div>
       <div class="kpi" id="kpi">
@@ -426,10 +431,16 @@
         ${Object.entries(byRef).sort((a, b) => b[1].hh - a[1].hh).map(([k, v]) => `<tr data-ref="${esc(k)}"><td>${esc(k)} · ${esc(member(k)?.ten || "")}</td><td class="num">${v.n}</td><td class="num">${vnd(v.dt)}</td><td class="num"><b>${vnd(v.hh)}</b></td></tr>`).join("") || `<tr><td colspan="4">Không có đơn qua giới thiệu.</td></tr>`}
       </tbody></table></div>
 
+      <div class="sec-title"><h2>Tỷ lệ phân chia (nội bộ)</h2></div>
+      <div class="card" id="rateBox"><p style="margin-top:0">${R0 ? "✅ Đang dùng tỷ lệ đã nhập trên máy này." : "⚠️ <b>Chưa nhập tỷ lệ</b> — các phần trích đang tính bằng 0."} Tỷ lệ <b>không lưu trên mạng</b>, chỉ lưu trong trình duyệt này (bản chính thức đọc từ máy chủ). Nhập theo % đã thỏa thuận trong hợp đồng.</p>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Phần</th><th class="num">Bán lẻ (% giá niêm yết)</th><th class="num">Bán sỉ (% giá sỉ)</th></tr></thead><tbody>
+          ${RATE_FIELDS.map(([k, l]) => `<tr><td>${l}</td><td class="num"><input class="inp" style="max-width:110px;text-align:right" inputmode="decimal" id="r-le-${k}" value="${R0 ? +(R0.le[k] * 100).toFixed(2) : ""}" aria-label="${l} — bán lẻ"></td><td class="num"><input class="inp" style="max-width:110px;text-align:right" inputmode="decimal" id="r-si-${k}" value="${R0 ? +(R0.si[k] * 100).toFixed(2) : ""}" aria-label="${l} — bán sỉ"></td></tr>`).join("")}
+        </tbody></table></div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="saveRates">Lưu tỷ lệ trên máy này</button>${R0 ? `<button class="btn gray" id="clearRates">Xóa tỷ lệ</button>` : ""}</div></div>
       <div class="sec-title"><h2>Phân chia tổng (nội bộ)</h2></div>
       <div class="internal" id="internal"><p style="margin-top:0">🔒 <b>Nội bộ — chỉ hiện trong màn Đối soát.</b> Tỷ lệ của công ty vận hành không hiển thị trên giao diện công khai của Chợ.</p>
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Phần</th><th class="num">Bán lẻ (trên giá niêm yết)</th><th class="num">Bán sỉ (trên giá sỉ)</th><th class="num">Số tiền kỳ này</th></tr></thead><tbody>
-          <tr><td>Ưu đãi giá cho hội viên</td><td class="num">${pct(L.uuDaiHoiVien)}</td><td class="num">— (trong giá sỉ)</td><td class="num">${vnd(T.uuDai)}</td></tr>
+          <tr><td>Ưu đãi giá cho hội viên</td><td class="num">${pct(C.uuDaiHoiVien)}</td><td class="num">— (trong giá sỉ)</td><td class="num">${vnd(T.uuDai)}</td></tr>
           <tr><td>Hoa hồng người giới thiệu (1 tầng)</td><td class="num">${pct(L.gioiThieu)}</td><td class="num">${pct(Si.gioiThieu)}</td><td class="num">${vnd(T.gt)}</td></tr>
           <tr><td>Quỹ VACHE — Trung ương</td><td class="num">${pct(L.quyTW)}</td><td class="num">${pct(Si.quyTW)}</td><td class="num">${vnd(T.tw)}</td></tr>
           <tr><td>Quỹ VACHE — chi hội của người mua</td><td class="num">${pct(L.quyChiHoi)}</td><td class="num">${pct(Si.quyChiHoi)}</td><td class="num">${vnd(T.ch)}</td></tr>
@@ -442,6 +453,19 @@
         ${os.slice().reverse().map((o) => `<tr><td>${esc(o.id)}${o.demo ? ' <span class="tag t-draft">mẫu</span>' : ""}</td><td>${fmtDate(o.t)}</td><td>${esc(o.ten)}<div class="lead" style="margin:0;font-size:.8em">${esc(donViName(o.donVi))}</div></td><td>${o.mode === "si" ? "Sỉ" + (o.donViMua ? " · " + esc(o.donViMua) : "") : "Lẻ"}</td><td>${esc(o.gt || "—")}</td><td class="num">${vnd(o.tong)}</td><td class="num">${vnd(o.tach.quyTW + o.tach.quyChiHoi)}</td></tr>`).join("")}
       </tbody></table></div>`, true);
     $$("[data-ky]", m).forEach((b) => b.onclick = () => { dsKy = b.dataset.ky; render(); });
+    $("#saveRates", m).onclick = async () => {
+      const r = zeroRates(); let bad = false;
+      ["le", "si"].forEach((md) => RATE_FIELDS.forEach(([k]) => { const v = parseFloat(($("#r-" + md + "-" + k, m).value || "0").replace(",", ".")); if (isNaN(v) || v < 0 || v > 100) bad = true; else r[md][k] = v / 100; }));
+      if (bad) { toast("Tỷ lệ phải là số từ 0 đến 100."); return; }
+      if (!(await confirmBox("Lưu tỷ lệ phân chia trên máy này? Số liệu đối soát sẽ tính lại theo tỷ lệ mới.", "Lưu tỷ lệ"))) return;
+      try { localStorage.setItem(RATE_KEY, JSON.stringify(r)); } catch (e) { /* bỏ qua */ }
+      log("Cập nhật tỷ lệ đối soát", "lưu trên máy này"); toast("Đã lưu tỷ lệ."); render();
+    };
+    const cr = $("#clearRates", m); if (cr) cr.onclick = async () => {
+      if (!(await confirmBox("Xóa tỷ lệ phân chia đã lưu trên máy này?", "Xóa"))) return;
+      try { localStorage.removeItem(RATE_KEY); } catch (e) { /* bỏ qua */ }
+      log("Xóa tỷ lệ đối soát"); render();
+    };
     $("#csv", m).onclick = () => {
       const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
       const rows = [["Mã đơn", "Ngày", "Mã hội viên", "Người mua", "Đơn vị", "Loại", "Mã giới thiệu", "Thực thu", "Ưu đãi", "Hoa hồng GT", "Quỹ TW", "Quỹ chi hội", "Nền tảng"]]

@@ -11,7 +11,7 @@ Website của **Hội Giáo dục Chăm sóc Sức khỏe Cộng đồng Việt 
 |---|---|---|
 | `index.html`, `tin-tuc/`, `chuyen-muc/`, `tag/`, `_astro/`, `media/`, `search-index.json`, `sitemap-*`, `rss.xml` … | **Bản build tĩnh của Astro** (không có source gốc trong repo) | Hạn chế. Chỉ sửa khi được yêu cầu rõ; sửa tay sẽ mất khi có source và build lại |
 | `quan-tri/` | Trang quản trị (HTML/CSS/JS thuần, không build) | Có |
-| `tien-ich/` | Trang Tiện ích của Hội viên — bản trình diễn (HTML/CSS/JS thuần); cấu hình ở `tien-ich/config.js` | Có |
+| `tien-ich/` | Trang Tiện ích của Hội viên — bản trình diễn (HTML/CSS/JS thuần); cấu hình ở `tien-ich/config.js` (không chứa tỷ lệ phân chia) | Có |
 | `api/` | Máy chủ AI trung gian (Cloudflare Worker): Claude / ChatGPT / Gemini | Có |
 | `tests/` | Kiểm thử Playwright | Có |
 | `docs/` | Báo cáo, chiến lược, kịch bản họp, hướng dẫn cộng tác | Có |

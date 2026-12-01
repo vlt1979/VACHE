@@ -1,21 +1,16 @@
 /* Trang Tiện ích Hội viên VACHE — CẤU HÌNH (bản trình diễn).
  * Tên miền chính thức do Hội chọn và nhập ở trang quản trị (Cài đặt → Trang Tiện ích của Hội viên).
- * Mọi tỷ lệ dưới đây là GIẢ ĐỊNH để đàm phán, lấy theo docs/CHIEN-LUOC-TIEN-ICH-VACHE.md mục 5.
  * Sửa số ở đây là cả Trang Tiện ích và màn "Đối soát Tiện ích" đổi theo — không cần sửa code.
  *
- * LƯU Ý BẢO MẬT: repo đang công khai. Phần "nenTang" (tỷ lệ của công ty vận hành) chỉ được hiển thị
- * trong màn Đối soát (có kiểm tra quyền). Bản chính thức phải chuyển toàn bộ khối "phanChia" lên máy chủ.
+ * BẢO MẬT: repo công khai → KHÔNG ghi tỷ lệ phân chia (hoa hồng, Quỹ Hội, công ty đối tác) vào tệp này.
+ * Tỷ lệ được nhập ở màn Đối soát và chỉ lưu trong trình duyệt của người nhập; bản chính thức đọc từ máy chủ.
  * Toàn bộ sản phẩm, giá, nhà cung cấp, hồ sơ pháp lý là DỮ LIỆU MẪU, không phải sản phẩm thật.
  */
 window.CHO_CONFIG = {
   donViVanHanh: "Công ty đối tác (tên mẫu — chưa thành lập)",
 
-  /* Phân chia giá trị — tỷ lệ trên giá trị dòng hàng.
-   * Bán lẻ: tính trên GIÁ NIÊM YẾT. Bán sỉ: tính trên GIÁ SỈ thực trả. */
-  phanChia: {
-    le: { uuDaiHoiVien: 0.06, gioiThieu: 0.10, quyTW: 0.03, quyChiHoi: 0.02, nenTang: 0.14 }, // tổng 35%
-    si: { uuDaiHoiVien: 0,    gioiThieu: 0.02, quyTW: 0.01, quyChiHoi: 0.01, nenTang: 0.08 }  // tổng 12%
-  },
+  /* Ưu đãi giá cho hội viên (công khai — ai cũng thấy qua giá). */
+  uuDaiHoiVien: 0.06,
 
   /* Bảng giá sỉ theo số lượng (giảm so với giá niêm yết). Dưới mức đầu tiên thì không mua sỉ được. */
   bacGiaSi: [
