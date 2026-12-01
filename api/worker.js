@@ -1,9 +1,12 @@
 /**
  * VACHE — Máy chủ AI trung gian cho trang quản trị (Cloudflare Worker).
- * Trình duyệt gửi { task, text, image? } → Worker gọi Claude → trả { text }.
- * Khóa ANTHROPIC_API_KEY chỉ nằm ở đây (wrangler secret), không bao giờ gửi xuống trình duyệt.
+ * Trình duyệt gửi { provider, task, text, image? } → Worker gọi AI đã chọn → trả { text }.
+ * provider: "claude" (mặc định) | "openai" (ChatGPT) | "gemini".
+ * GET → cho biết AI nào đã được cấu hình khóa.
+ * Các khóa API chỉ nằm ở đây (wrangler secret), không bao giờ gửi xuống trình duyệt.
  */
 import Anthropic from "@anthropic-ai/sdk";
+import { callOpenAI, callGemini, ProviderError } from "./providers-other.js";
 
 const MODEL = "claude-opus-5-5";
 
@@ -35,7 +38,7 @@ function cors(env, origin) {
   const ok = allowed.includes(origin);
   return {
     "Access-Control-Allow-Origin": ok ? origin : allowed[0] || "null",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     Vary: "Origin"
   };
@@ -46,24 +49,43 @@ export default {
   async fetch(request, env) {
     const h = cors(env, request.headers.get("Origin") || "");
     if (request.method === "OPTIONS") return new Response(null, { headers: h });
-    if (request.method !== "POST") return json({ error: "Chỉ nhận POST" }, 405, h);
     if (!env.ADMIN_TOKEN || request.headers.get("Authorization") !== `Bearer ${env.ADMIN_TOKEN}`) return json({ error: "Sai mã truy cập" }, 401, h);
+    const available = { claude: !!env.ANTHROPIC_API_KEY, openai: !!(env.OPENAI_API_KEY && env.OPENAI_MODEL), gemini: !!(env.GEMINI_API_KEY && env.GEMINI_MODEL) };
+    if (request.method === "GET") return json({ providers: available }, 200, h);
+    if (request.method !== "POST") return json({ error: "Chỉ nhận GET hoặc POST" }, 405, h);
 
     let body;
     try { body = await request.json(); } catch { return json({ error: "Dữ liệu không hợp lệ" }, 400, h); }
     const task = TASKS[body.task];
     if (!task) return json({ error: "Tác vụ không hỗ trợ" }, 400, h);
+    const provider = body.provider || "claude";
+    if (!(provider in available)) return json({ error: "AI không hỗ trợ" }, 400, h);
+    if (!available[provider]) return json({ error: "AI này chưa được cài khóa trên máy chủ" }, 400, h);
     const text = String(body.text || "").slice(0, 20000);
 
-    const content = [];
+    let image;
     if (body.task === "chu_thich_anh") {
       const m = /^data:(image\/(?:webp|png|jpeg|gif));base64,(.+)$/.exec(body.image || "");
       if (!m || m[2].length > 5_000_000) return json({ error: "Ảnh không hợp lệ hoặc quá lớn" }, 400, h);
-      content.push({ type: "image", source: { type: "base64", media_type: m[1], data: m[2] } });
+      image = { mediaType: m[1], data: m[2] };
     } else if (!text.trim()) {
       return json({ error: "Chưa có nội dung" }, 400, h);
     }
-    content.push({ type: "text", text: `${task.prompt}\n\n<noi_dung>\n${text}\n</noi_dung>` });
+    const prompt = `${task.prompt}\n\n<noi_dung>\n${text}\n</noi_dung>`;
+
+    if (provider !== "claude") {
+      try {
+        const r = await (provider === "openai" ? callOpenAI : callGemini)(env, { system: BASE, prompt, image, maxTokens: task.max });
+        return json(r, 200, h);
+      } catch (e) {
+        if (e instanceof ProviderError) return json({ error: e.status === 429 ? "Trợ lý đang bận, xin thử lại sau ít phút." : e.message }, e.status === 429 ? 429 : 502, h);
+        return json({ error: "Không kết nối được máy chủ AI" }, 502, h);
+      }
+    }
+
+    const content = [];
+    if (image) content.push({ type: "image", source: { type: "base64", media_type: image.mediaType, data: image.data } });
+    content.push({ type: "text", text: prompt });
 
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     try {

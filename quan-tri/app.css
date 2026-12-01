@@ -164,6 +164,22 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:var(
 .org-tree li{margin:6px 0}
 .org-node{display:inline-flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px}
 
+/* ---------- Ô chọn trợ lý AI ---------- */
+.ai-pick{position:relative}
+.ai-pick .dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(0,0,0,.05)}
+.ai-pick-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 16px;background:#fff;border:2px solid var(--line-strong);border-radius:14px;cursor:pointer;text-align:left;transition:border-color .12s,box-shadow .12s}
+.ai-pick-btn:hover,.ai-pick-btn[aria-expanded="true"]{border-color:var(--info);box-shadow:0 0 0 4px var(--info-tint)}
+.ai-pick .nm{display:flex;flex-direction:column;line-height:1.25;flex:1;min-width:0}
+.ai-pick .nm small{color:#6b7280;font-size:.75em;font-weight:500}
+.ai-pick .car{color:#6b7280;font-size:.9em}
+.ai-pick-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 12px 32px rgba(15,23,42,.16);min-width:280px}
+.ai-opt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;background:none;border-radius:12px;cursor:pointer;text-align:left}
+.ai-opt:hover{background:var(--surface-2)}
+.ai-opt.on{background:var(--info-tint)}
+.ai-opt[disabled]{opacity:.5;cursor:not-allowed}
+.ai-opt .ck{color:var(--info);font-weight:800;width:20px;text-align:center}
+.tag .dot{display:inline-block;border-radius:50%}
+
 @media (max-width:1100px){.editor-wrap{grid-template-columns:1fr}.ai-panel{position:static}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:860px){
   .layout{grid-template-columns:1fr}

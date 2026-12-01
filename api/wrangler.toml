@@ -6,3 +6,6 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 # Các địa chỉ được phép gọi (cách nhau bằng dấu phẩy)
 ALLOWED_ORIGINS = "https://suckhoecongdong.net.vn,https://vlt1979.github.io"
+# Mô hình cho ChatGPT và Gemini (chỉ dùng khi đã cài khóa tương ứng). Đổi tên khi hãng ra mô hình mới.
+OPENAI_MODEL = "gpt-4.1-mini"
+GEMINI_MODEL = "gemini-2.5-flash"

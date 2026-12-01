@@ -76,16 +76,58 @@
     hoi_dap: "Hỏi cách sử dụng"
   };
   const aiConnected = () => !!S.settings.aiEndpoint;
+  const PROVIDERS = {
+    claude: { ten: "Claude", hang: "Anthropic", mota: "Viết tiếng Việt mượt, cẩn trọng với thông tin y tế", mau: "#c96442" },
+    openai: { ten: "ChatGPT", hang: "OpenAI", mota: "Đa năng, quen thuộc", mau: "#10a37f" },
+    gemini: { ten: "Gemini", hang: "Google", mota: "Nhanh, mạnh về hình ảnh", mau: "#4b7bec" }
+  };
+  const curProvider = () => (PROVIDERS[S.settings.aiProvider] ? S.settings.aiProvider : "claude");
+  const providerReady = (k) => !aiConnected() || !S.settings.providers || S.settings.providers[k] !== false;
+  /* Ô chọn AI dạng thả xuống: chữ to, chấm màu, mô tả ngắn. */
+  function aiPicker(onChange) {
+    const k = curProvider(), P = PROVIDERS[k];
+    const html = `<div class="ai-pick">
+      <button type="button" class="ai-pick-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn trợ lý AI">
+        <span class="dot" style="background:${P.mau}"></span><span class="nm"><b>${P.ten}</b><small>${P.hang}</small></span><span class="car" aria-hidden="true">▾</span>
+      </button>
+      <div class="ai-pick-list hidden" role="listbox" aria-label="Danh sách trợ lý AI">
+        ${Object.entries(PROVIDERS).map(([id, p]) => `<button type="button" role="option" aria-selected="${id === k}" data-pv="${id}" class="ai-opt ${id === k ? "on" : ""}" ${providerReady(id) ? "" : "disabled"}>
+          <span class="dot" style="background:${p.mau}"></span><span class="nm"><b>${p.ten} <small>· ${p.hang}</small></b><small>${providerReady(id) ? p.mota : "Chưa cài khóa trên máy chủ"}</small></span><span class="ck" aria-hidden="true">${id === k ? "✔" : ""}</span></button>`).join("")}
+      </div></div>`;
+    const mount = (root) => {
+      const wrap = $(".ai-pick", root); if (!wrap) return;
+      const btn = $(".ai-pick-btn", wrap), list = $(".ai-pick-list", wrap);
+      const toggle = (open) => { list.classList.toggle("hidden", !open); btn.setAttribute("aria-expanded", open); };
+      btn.onclick = (e) => { e.stopPropagation(); toggle(list.classList.contains("hidden")); };
+      document.addEventListener("click", (e) => { if (!wrap.contains(e.target)) toggle(false); });
+      wrap.addEventListener("keydown", (e) => { if (e.key === "Escape") { toggle(false); btn.focus(); } });
+      $$("[data-pv]", wrap).forEach((o) => o.onclick = () => {
+        S.settings.aiProvider = o.dataset.pv; save(); log("Chọn trợ lý AI", PROVIDERS[o.dataset.pv].ten);
+        const P2 = PROVIDERS[o.dataset.pv];
+        $(".dot", btn).style.background = P2.mau; $(".nm", btn).innerHTML = `<b>${P2.ten}</b><small>${P2.hang}</small>`;
+        $$("[data-pv]", wrap).forEach((x) => { const on = x === o; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); $(".ck", x).textContent = on ? "✔" : ""; });
+        toggle(false); toast("Đã chọn " + P2.ten + "."); onChange && onChange(o.dataset.pv);
+      });
+    };
+    return { html, mount };
+  }
+  async function refreshProviders() {
+    if (!aiConnected()) return;
+    try {
+      const r = await fetch(S.settings.aiEndpoint, { headers: S.settings.aiToken ? { Authorization: "Bearer " + S.settings.aiToken } : {} });
+      if (r.ok) { S.settings.providers = (await r.json()).providers; save(); }
+    } catch (e) { /* giữ trạng thái cũ */ }
+  }
   async function ai(task, text, image) {
     if (aiConnected()) {
       const r = await fetch(S.settings.aiEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(S.settings.aiToken ? { Authorization: "Bearer " + S.settings.aiToken } : {}) },
-        body: JSON.stringify({ task, text, image })
+        body: JSON.stringify({ provider: curProvider(), task, text, image })
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Máy chủ AI báo lỗi " + r.status);
-      log("Dùng trợ lý AI", AI_TASKS[task]);
+      log("Dùng trợ lý AI", PROVIDERS[curProvider()].ten + " · " + AI_TASKS[task]);
       return j.text;
     }
     await new Promise((r) => setTimeout(r, 500));
@@ -93,7 +135,7 @@
   }
   /* Chế độ thử khi chưa nối máy chủ AI: xử lý đơn giản ngay trên máy, ghi rõ là bản thử. */
   function demoAI(task, text) {
-    const tag = "\n\n— (Chế độ thử: chưa nối máy chủ AI. Vào Cài đặt để kết nối trợ lý thật.)";
+    const tag = "\n\n— (Chế độ thử: chưa nối máy chủ AI nên " + PROVIDERS[curProvider()].ten + " chưa trả lời thật. Vào Cài đặt để kết nối.)";
     const sentences = (text || "").replace(/\s+/g, " ").trim().split(/(?<=[.!?…])\s+/).filter(Boolean);
     switch (task) {
       case "chinh_ta": {
@@ -304,6 +346,7 @@
     if (id !== "moi" && !p) { m.innerHTML = "<p>Không tìm thấy bài.</p>"; return; }
     if (!p) p = { id: uid("p-"), title: "", cat: SEED.categories[0], sapo: "", html: "", cover: "", status: "draft", author: u.id, created: Date.now(), updated: Date.now(), note: "", history: [], _new: true };
     const readOnly = !(p.status === "draft" || p.status === "rejected") || (p.author !== u.id && !can("post.edit_any"));
+    const picker = aiPicker();
     m.innerHTML = `<div class="row"><a href="#/bai-viet" class="btn gray sm">← Quay lại</a><div class="sp"></div>${stTag(p.status)}</div>
       <h1>${p._new ? "Viết bài mới" : readOnly ? "Xem bài" : "Sửa bài"}</h1>
       ${p.status === "rejected" && p.note ? `<div class="notice r">↩️ <div><b>Tổng biên tập nhắn:</b> ${esc(p.note)}</div></div>` : ""}
@@ -336,7 +379,9 @@
         </div>
         <aside class="ai-panel" aria-label="Trợ lý AI">
           <h3>🤖 Trợ lý AI</h3>
-          <p class="lead" style="font-size:.82em;margin:0 0 8px">${aiConnected() ? "Đã kết nối. Bấm một nút, xem kết quả, rồi bấm “Dùng kết quả này”." : "Đang ở chế độ thử (chưa nối máy chủ AI)."}</p>
+          <label class="f" style="margin:6px 0;font-size:.82em">Dùng trợ lý</label>
+          ${picker.html}
+          <p class="lead" style="font-size:.82em;margin:8px 0">${aiConnected() ? "Bấm một nút, xem kết quả, rồi bấm “Dùng kết quả này”." : "Đang ở chế độ thử (chưa nối máy chủ AI)."}</p>
           <button class="btn yellow" data-ai="chinh_ta">✔ Sửa chính tả, dấu câu</button>
           <button class="btn yellow" data-ai="de_doc">📖 Viết lại cho dễ đọc</button>
           <button class="btn yellow" data-ai="sapo">✂ Viết tóm tắt (sapo)</button>
@@ -352,6 +397,7 @@
         </aside>
       </div>`;
     const body = $("#body", m);
+    picker.mount(m);
     const collect = () => { p.title = $("#title", m).value.trim(); p.cat = $("#cat", m).value; p.sapo = $("#sapo", m).value.trim(); p.html = body.innerHTML; p.updated = Date.now(); };
     const persist = () => { delete p._new; if (!S.posts.includes(p)) S.posts.push(p); save(); };
     $$("[data-cmd]", m).forEach((b) => b.onclick = () => { body.focus(); document.execCommand(b.dataset.cmd, false, b.dataset.val || null); });
@@ -619,10 +665,13 @@
 
   /* ================= Cài đặt ================= */
   function viewSettings(m) {
+    const setPicker = aiPicker();
     m.innerHTML = `<h1>Cài đặt</h1>
       <div class="card"><h2 style="margin-top:0">🔠 Cỡ chữ</h2><div class="row">${[["", "Vừa"], ["lon", "Lớn"], ["rat-lon", "Rất lớn"]].map(([k, l]) => `<button class="chip ${S.settings.size === k ? "on" : ""}" data-size="${k}">${l}</button>`).join("")}</div></div>
       ${can("settings") ? `<div class="card" style="margin-top:16px"><h2 style="margin-top:0">🤖 Kết nối trợ lý AI</h2>
-        <p class="lead">Địa chỉ máy chủ AI trung gian (xem <code>api/README.md</code>). Khóa API của Claude nằm trên máy chủ, không nằm trên trình duyệt.</p>
+        <p class="lead">Chọn trợ lý mặc định. Khóa API của Claude, ChatGPT, Gemini nằm trên máy chủ trung gian (xem <code>api/README.md</code>), không bao giờ nằm trên trình duyệt.</p>
+        <label class="f">Trợ lý AI mặc định</label><div style="max-width:440px">${setPicker.html}</div>
+        <div class="row" style="margin-top:10px">${Object.entries(PROVIDERS).map(([k, p]) => `<span class="tag ${!aiConnected() ? "t-draft" : S.settings.providers?.[k] ? "t-ok" : "t-rej"}"><span class="dot" style="background:${p.mau};width:10px;height:10px"></span>${p.ten}: ${!aiConnected() ? "chưa kết nối" : S.settings.providers?.[k] ? "sẵn sàng" : "chưa cài khóa"}</span>`).join("")}</div>
         <label class="f">Địa chỉ máy chủ AI</label><input class="inp" id="ep" value="${esc(S.settings.aiEndpoint)}" placeholder="https://vache-ai.<tài-khoản>.workers.dev">
         <label class="f">Mã truy cập trang quản trị</label><input class="inp" id="tk" type="password" value="${esc(S.settings.aiToken)}">
         <div class="row" style="margin-top:12px"><button class="btn" id="saveAI">💾 Lưu</button><button class="btn gray" id="testAI">🔌 Thử kết nối</button><span id="aiRes"></span></div></div>
@@ -630,8 +679,9 @@
         <div class="row"><button class="btn gray" id="bk">⬇ Tải bản sao lưu</button><button class="btn gray" id="rs">⬆ Khôi phục từ bản sao lưu</button><button class="btn gray" id="reset" style="color:var(--danger)">↺ Đặt lại dữ liệu mẫu</button></div></div>` : ""}`;
     $$("[data-size]", m).forEach((b) => b.onclick = () => { S.settings.size = b.dataset.size; document.documentElement.dataset.size = S.settings.size; save(); render(); });
     if (!can("settings")) return;
-    $("#saveAI", m).onclick = () => { S.settings.aiEndpoint = $("#ep", m).value.trim(); S.settings.aiToken = $("#tk", m).value.trim(); save(); log("Đổi cài đặt AI"); toast("Đã lưu."); };
-    $("#testAI", m).onclick = async () => { S.settings.aiEndpoint = $("#ep", m).value.trim(); S.settings.aiToken = $("#tk", m).value.trim(); save(); $("#aiRes", m).textContent = "⏳"; try { const r = await ai("chinh_ta", "xin chao hoi vien ."); $("#aiRes", m).textContent = "✅ " + r.slice(0, 60); } catch (e) { $("#aiRes", m).textContent = "❌ " + e.message; } };
+    setPicker.mount(m);
+    $("#saveAI", m).onclick = async () => { S.settings.aiEndpoint = $("#ep", m).value.trim(); S.settings.aiToken = $("#tk", m).value.trim(); save(); log("Đổi cài đặt AI"); await refreshProviders(); toast("Đã lưu."); render(); };
+    $("#testAI", m).onclick = async () => { S.settings.aiEndpoint = $("#ep", m).value.trim(); S.settings.aiToken = $("#tk", m).value.trim(); save(); $("#aiRes", m).textContent = "⏳"; await refreshProviders(); try { const r = await ai("chinh_ta", "xin chao hoi vien ."); $("#aiRes", m).textContent = "✅ " + r.slice(0, 60); } catch (e) { $("#aiRes", m).textContent = "❌ " + e.message; } };
     $("#bk", m).onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...S, session: null }, null, 1)], { type: "application/json" })); a.download = "vache-quan-tri-saoluu-" + new Date().toISOString().slice(0, 10) + ".json"; a.click(); log("Tải bản sao lưu"); };
     $("#rs", m).onclick = () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".json"; i.onchange = async () => { try { const d = JSON.parse(await i.files[0].text()); if (!d.members || !d.users) throw 0; const sess = S.session; S = d; S.session = sess; save(); log("Khôi phục dữ liệu"); toast("Đã khôi phục."); render(); } catch (e) { toast("Tệp không hợp lệ."); } }; i.click(); };
     $("#reset", m).onclick = async () => { if (await confirmBox("Xóa toàn bộ dữ liệu trong trình duyệt và nạp lại dữ liệu mẫu?", "Đặt lại")) { const sess = S.session; S = freshState(); S.session = sess; save(); render(); } };
