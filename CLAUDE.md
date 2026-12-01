@@ -17,7 +17,7 @@ Website của **Hội Giáo dục Chăm sóc Sức khỏe Cộng đồng Việt 
 
 ## Quy tắc bắt buộc
 1. **Giao diện tiếng Việt có dấu**, lời lẽ lễ phép, đơn giản. Không dùng thuật ngữ kỹ thuật trên giao diện.
-2. **Thiết kế cho người cao tuổi:** chữ nền ≥ 19px (dùng biến `--fs`), nút cao ≥ 48px, tương phản cao, mỗi màn hình một việc chính,
+2. **Thiết kế dễ đọc, gọn gàng:** chữ nền vừa phải (`--fs`, mặc định 17px; có nút đổi cỡ chữ Lớn/Rất lớn cho ai cần), **không phóng chữ hay con số quá to**, nút bấm đủ lớn (~44px), tương phản cao, mỗi màn hình một việc chính,
    thao tác nguy hiểm phải hỏi xác nhận, luôn có đường quay lại. Dùng token màu trong `quan-tri/app.css` (`--brand #d0021b`, `--accent #f9dc1c`).
 3. **Không có bước build** cho `quan-tri/`: giữ JS thuần, không thêm framework/npm cho phần chạy trên trình duyệt.
    Mọi đường dẫn tương đối (site chạy cả ở tên miền gốc lẫn đường dẫn con `/VACHE/`).
