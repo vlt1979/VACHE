@@ -36,6 +36,8 @@ Dành cho thành viên nhóm và trợ lý AI (Claude của người khác) tham
   hoa hồng 1 tầng, tải CSV) — chỉ mở cho quyền mới `tienich.doisoat`. Tỷ lệ phân chia, bậc giá sỉ, điểm, hội phí: sửa ở `tien-ich/config.js`.
 - ✅ `quan-tri/`: thêm nhóm menu “Trang Tiện ích Hội viên” (Mở Trang Tiện ích, Đối soát Tiện ích), quyền `tienich.doisoat` (Quản trị hệ thống, Chỉ xem); Nhật ký gộp thao tác ở Trang Tiện ích.
 - ✅ `tests/tien-ich.e2e.cjs`: kiểm thử đầu-cuối Trang Tiện ích (giá, mã giới thiệu, sỉ, điểm → hội phí, đối soát, phân quyền, ranh giới pháp lý trên giao diện).
+- ✅ Figma: tệp **“Trang Tiện ích Hội viên VACHE — Màn hình app”** (https://www.figma.com/design/2vojw8Dp7M2LRSSquBE8qN) — ảnh chụp 14 màn hình của app đang chạy (11 điện thoại, 3 máy tính/quản trị) để trình bày với Hội.
+- ✅ Tên miền Trang Tiện ích: Hội nhập ở **Quản trị → Cài đặt → Trang Tiện ích của Hội viên**; nút “Mở Trang Tiện ích” đi tới đó (trống = bản trình diễn `tien-ich/`).
 - ⚠️ Repo công khai: tỷ lệ của nền tảng đang nằm trong `tien-ich/config.js` và `docs/CHIEN-LUOC-TIEN-ICH-VACHE.md` — bản chính thức phải chuyển lên máy chủ.
 
 ## 4. Việc tiếp theo (ai nhận thì ghi tên vào PR)
