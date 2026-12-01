@@ -112,28 +112,29 @@
   function shell(route, html, wide) {
     const n = S.cart.reduce((s, c) => s + c.sl, 0), u = me();
     const nav = [["cho", "🏪", "Chợ"], ["gio", "🛒", "Giỏ hàng"], ["hoi-vien", "👤", u ? "Của tôi" : "Đăng nhập"], ["quy-dinh", "⚖️", "Quy định"]];
+    const navLinks = nav.map(([id, ic, lb]) => `<a href="#/${id}" class="${route === id ? "on" : ""}"><span class="ic">${ic}</span>${lb}${id === "gio" && n ? `<span class="badge cart-count">${n}</span>` : ""}</a>`).join("");
     document.body.innerHTML = `<div class="demo-bar">Bản trình diễn — sản phẩm, giá và thanh toán đều là mẫu</div>
       <header class="ctop ${wide ? "wide" : ""}"><div class="in"><img src="../brand/vache-logo-128.webp" alt="Logo VACHE">
         <div><div class="t1">Chợ Sức khỏe VACHE</div><div class="t2">${u ? "Xin chào " + esc(u.ten) : "Sản phẩm của doanh nghiệp hội viên"}</div></div><div class="sp"></div>
+        <nav class="hnav" aria-label="Điều hướng Chợ (máy tính)">${navLinks}</nav>
         ${adminUser() ? `<a class="iconbtn" href="../quan-tri/" id="toAdmin">⚙️ Quản trị</a>` : ""}</div></header>
       <main class="app ${wide ? "wide" : ""}" id="main">${html}${LEGAL}</main>
-      <nav class="bnav" aria-label="Điều hướng Chợ"><div class="in">${nav.map(([id, ic, lb]) => `<a href="#/${id}" class="${route === id ? "on" : ""}"><span class="ic">${ic}</span>${lb}${id === "gio" && n ? `<span class="badge" id="cartCount">${n}</span>` : ""}</a>`).join("")}</div></nav>`;
+      <nav class="bnav" aria-label="Điều hướng Chợ"><div class="in">${navLinks}</div></nav>`;
     window.scrollTo(0, 0);
     return $("#main");
   }
   function priceHtml(p) {
-    if (S.mode === "si") { const b = C.bacGiaSi; return `<div class="price"><span class="ny">Niêm yết ${vnd(p.gia)}</span><span class="hv">Sỉ từ ${vnd(giaSi(p, b[0].tu))}</span><span class="lb">từ ${b[0].tu} ${esc(p.dv)}</span></div>`; }
+    if (S.mode === "si") { const b = C.bacGiaSi; return `<div class="price"><span class="hv">${vnd(giaSi(p, b[0].tu))}</span><span class="lb">Sỉ từ ${b[0].tu} ${esc(p.dv)}</span><span class="ny cut">Niêm yết ${vnd(p.gia)}</span></div>`; }
     const u = me();
-    return `<div class="price"><span class="ny ${active(u) ? "cut" : ""}">Niêm yết ${vnd(p.gia)}</span><span class="hv">${vnd(giaHoiVien(p))}</span><span class="lb">Giá hội viên</span></div>
-      ${active(u) ? "" : `<div class="lead" style="margin:2px 0 0;font-size:.8em">Đăng nhập mã hội viên để được giá hội viên</div>`}`;
+    return `<div class="price"><span class="hv">${vnd(giaHoiVien(p))}</span><span class="lb">Giá hội viên</span><span class="ny ${active(u) ? "cut" : ""}">Niêm yết ${vnd(p.gia)}</span></div>`;
   }
   function addToCart(id, sl) {
     const p = sp(id); if (!p || p.tamNgung) return;
     sl = Math.max(sl || minSl(), minSl());
     const c = S.cart.find((x) => x.id === id); if (c) c.sl += sl; else S.cart.push({ id, sl });
     save(); log("Thêm vào giỏ", p.ten + " × " + sl); toast("Đã thêm vào giỏ: " + p.ten);
-    const b = $("#cartCount"), n = S.cart.reduce((s, x) => s + x.sl, 0);
-    if (b) b.textContent = n; else render();
+    const b = $$(".cart-count"), n = S.cart.reduce((s, x) => s + x.sl, 0);
+    if (b.length) b.forEach((x) => x.textContent = n); else render();
   }
   function setMode(mode) {
     if (mode === "si" && !canSi(me())) { toast(me() ? "Tài khoản này chưa được mua sỉ. Mua sỉ dành cho người phụ trách Chi hội, Trung tâm CSSK, doanh nghiệp hội viên." : "Xin đăng nhập mã hội viên để mua sỉ."); return false; }
@@ -146,38 +147,43 @@
   const bindMode = (m) => $$("[data-mode]", m).forEach((b) => b.onclick = () => setMode(b.dataset.mode));
 
   /* ================= Trang chủ Chợ ================= */
-  let dmFilter = "";
+  let dmFilter = "", query = "";
+  const norm = (x) => String(x).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
+  const cardHtml = (p) => `<article class="pcard" data-sp="${p.id}">
+      <a class="pic" href="#/sp/${p.id}" tabindex="-1"><span aria-hidden="true">${p.ic}</span>${S.mode === "le" && !p.tamNgung ? `<span class="off">-${Math.round(C.phanChia.le.uuDaiHoiVien * 100)}%</span>` : ""}</a>
+      <div class="body"><h3><a href="#/sp/${p.id}">${esc(p.ten)}</a></h3><div class="by">Sản phẩm của doanh nghiệp hội viên · ${esc(p.ncc)}</div>${priceHtml(p)}</div>
+      <div class="acts">${p.tamNgung ? `<button class="btn sm gray" disabled>Tạm ngừng bán</button>` : `<button class="btn sm" data-add="${p.id}">Thêm vào giỏ</button>`}</div>
+    </article>`;
   function viewHome() {
-    const list = C.sanPham.filter((p) => !dmFilter || p.dm === dmFilter);
+    const q = norm(query.trim());
+    const list = C.sanPham.filter((p) => (!dmFilter || p.dm === dmFilter) && (!q || norm(p.ten + " " + p.ncc).includes(q)));
     const gt = S.gt && member(S.gt);
     const m = shell("cho", `
-      <h1>Chợ Sức khỏe VACHE</h1>
-      <p class="lead">Sản phẩm chăm sóc sức khỏe của doanh nghiệp hội viên. Hội viên được <b>giá ưu đãi</b> và <b>điểm thưởng trừ vào hội phí</b>.</p>
-      ${gt ? `<div class="notice i">🤝 <div>Đang mua qua lời giới thiệu của hội viên <b>${esc(gt.ten)}</b> (mã ${esc(gt.id)}).</div></div>` : ""}
-      ${me() ? "" : `<a class="btn yellow block" href="#/hoi-vien" style="margin-bottom:6px">👤 Đăng nhập bằng mã hội viên để được giá hội viên</a>`}
+      <div class="search"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="Tìm sản phẩm, nhà cung cấp…" value="${esc(query)}" aria-label="Tìm sản phẩm"></div>
+      ${me() ? "" : `<a class="hero" href="#/hoi-vien"><div><b>Hội viên VACHE?</b><span>Đăng nhập bằng mã hội viên để nhận giá ưu đãi và tích điểm trừ hội phí.</span></div><span class="go">Đăng nhập →</span></a>`}
+      ${gt ? `<div class="notice i">🤝 <div>Mua qua giới thiệu của <b>${esc(gt.ten)}</b> (${esc(gt.id)})</div></div>` : ""}
       ${modeHtml()}
       <div class="cats" role="tablist" aria-label="Danh mục"><button class="chip ${dmFilter ? "" : "on"}" data-dm="">Tất cả</button>${C.danhMuc.map((d) => `<button class="chip ${dmFilter === d.id ? "on" : ""}" data-dm="${d.id}">${d.ic} ${esc(d.ten)}</button>`).join("")}</div>
-      <div id="plist">${list.map((p) => `<article class="pcard" data-sp="${p.id}">
-        <div class="pic" aria-hidden="true">${p.ic}</div>
-        <div><h3><a href="#/sp/${p.id}">${esc(p.ten)}</a></h3><div class="by">Sản phẩm của doanh nghiệp hội viên · ${esc(p.ncc)}</div>${priceHtml(p)}</div>
-        <div class="acts"><a class="btn gray" href="#/sp/${p.id}">Xem chi tiết</a>${p.tamNgung ? `<button class="btn" disabled>Tạm ngừng bán</button>` : `<button class="btn" data-add="${p.id}">🛒 Thêm vào giỏ</button>`}</div>
-      </article>`).join("")}</div>`);
+      <div class="sec-h"><h2>${dmFilter ? esc(C.danhMuc.find((d) => d.id === dmFilter).ten) : "Tất cả sản phẩm"}</h2><span>${list.length} sản phẩm</span></div>
+      <div id="plist" class="pgrid">${list.map(cardHtml).join("") || `<p class="lead">Không tìm thấy sản phẩm phù hợp.</p>`}</div>`);
     bindMode(m);
     $$("[data-dm]", m).forEach((b) => b.onclick = () => { dmFilter = b.dataset.dm; render(); });
     $$("[data-add]", m).forEach((b) => b.onclick = () => addToCart(b.dataset.add));
+    const qi = $("#q", m); let qt;
+    qi.oninput = () => { clearTimeout(qt); qt = setTimeout(() => { query = qi.value; render(); const n = $("#q"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
   }
 
   /* ================= Chi tiết sản phẩm ================= */
   function viewProduct(id) {
     const p = sp(id); if (!p) { location.hash = "#/cho"; return; }
     const dm = C.danhMuc.find((d) => d.id === p.dm);
-    const m = shell("cho", `<p><a href="#/cho">← Quay lại Chợ</a></p>
-      <div class="pic-lg" aria-hidden="true">${p.ic}</div>
-      <div class="tag t-info">${dm.ic} ${esc(dm.ten)}</div>
-      <h1 style="margin-top:8px">${esc(p.ten)}</h1>
-      <div class="by lead">Sản phẩm của doanh nghiệp hội viên · <b>${esc(p.ncc)}</b></div>
-      ${priceHtml(p)}
-      <p>${esc(p.moTa)}</p>
+    const m = shell("cho", `<nav class="crumb"><a href="#/cho">Chợ</a> › <a href="#/cho" id="crumbDm">${esc(dm.ten)}</a></nav>
+      <div class="pd"><div class="pic-lg" aria-hidden="true">${p.ic}</div><div>
+      <h1>${esc(p.ten)}</h1>
+      <div class="by">Sản phẩm của doanh nghiệp hội viên · <b>${esc(p.ncc)}</b></div>
+      <div class="pd-price">${priceHtml(p)}</div>
+      ${active(me()) || S.mode === "si" ? "" : `<p class="hint"><a href="#/hoi-vien">Đăng nhập hội viên</a> để mua với giá hội viên.</p>`}
+      <p>${esc(p.moTa)}</p></div></div>
       <div class="hoso" id="hoso"><b>📄 Hồ sơ pháp lý</b>${esc(p.hoSo.loai)}: ${esc(p.hoSo.so)}${p.hoSo.ghiChu ? `<br>⚠️ ${esc(p.hoSo.ghiChu)}` : ""}<br><small>Dữ liệu mẫu. Bản chính thức hiển thị bản chụp giấy tờ đã được kiểm tra.</small></div>
       <h2>Bảng giá sỉ theo số lượng</h2>
       <p class="lead" style="margin:0">Dành cho Chi hội, Trung tâm CSSK, doanh nghiệp hội viên.</p>
@@ -186,9 +192,10 @@
         ${C.bacGiaSi.map((b) => `<tr><td>Từ ${b.tu} ${esc(p.dv)}</td><td><b>${vnd(r1000(p.gia * (1 - b.giam)))}</b></td></tr>`).join("")}</tbody></table>
       ${modeHtml()}
       ${p.tamNgung ? `<div class="notice r">⛔ <div>Sản phẩm <b>tạm ngừng bán</b> vì hồ sơ pháp lý chưa đủ.</div></div>` : `
-      <div class="row" style="margin-top:8px"><div class="stepper"><button id="dec" aria-label="Bớt">−</button><input id="sl" inputmode="numeric" value="${minSl()}" aria-label="Số lượng"><button id="inc" aria-label="Thêm">+</button></div>
-      <button class="btn" id="add" style="flex:1">🛒 Thêm vào giỏ</button></div>`}`);
+      <div class="buybar"><div class="stepper"><button id="dec" aria-label="Bớt">−</button><input id="sl" inputmode="numeric" value="${minSl()}" aria-label="Số lượng"><button id="inc" aria-label="Thêm">+</button></div>
+      <button class="btn" id="add">Thêm vào giỏ</button></div>`}`);
     bindMode(m);
+    $("#crumbDm", m).onclick = () => { dmFilter = p.dm; };
     if (p.tamNgung) return;
     const inp = $("#sl", m), get = () => Math.max(minSl(), parseInt(inp.value, 10) || minSl());
     $("#dec", m).onclick = () => inp.value = Math.max(minSl(), get() - 1);
@@ -447,7 +454,6 @@
   /* ================= Điều hướng ================= */
   const ROUTES = { cho: viewHome, sp: viewProduct, gio: viewCart, "thanh-toan": viewPay, xong: viewDone, "hoi-vien": viewMember, "quy-dinh": viewRules, "doi-soat": viewRecon };
   function render() {
-    const A = readAdmin(); document.documentElement.dataset.size = (A && A.settings && A.settings.size) || "";
     const [route, arg] = (location.hash.slice(2) || "cho").split("/");
     (ROUTES[route] || viewHome)(arg);
   }

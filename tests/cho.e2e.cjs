@@ -35,6 +35,10 @@ const ok = (cond, msg) => { console.log((cond ? "  ✔ " : "  ✘ ") + msg); if 
   ok(!/khuyên dùng|VACHE chứng nhận/i.test(home), "không có nhãn “khuyên dùng / chứng nhận”");
   ok(/1 tầng/.test(home) && /phí gia nhập/.test(home) && /ký quỹ/.test(home) && /không trực tiếp kinh doanh/.test(home), "chân trang ghi rõ ranh giới pháp lý");
   ok(!home.includes("14%") && !/nền tảng/i.test(home), "giao diện công khai không lộ tỷ lệ của nền tảng");
+  await p.fill("#q", "may do"); await p.waitForFunction(() => document.querySelectorAll(".pcard").length === 1);
+  ok((await text("#plist")).includes("Máy đo huyết áp"), "tìm kiếm không dấu ra đúng sản phẩm");
+  await p.fill("#q", ""); await p.waitForFunction(() => document.querySelectorAll(".pcard").length === 10);
+  ok(await p.evaluate(() => getComputedStyle(document.querySelector("#plist")).gridTemplateColumns.split(" ").length === 2), "điện thoại: lưới sản phẩm 2 cột");
   await p.click('[data-dm="thiet-bi"]');
   ok((await p.$$(".pcard")).length === 3, "lọc theo danh mục Thiết bị y tế gia đình");
   ok((await p.evaluate(() => document.documentElement.scrollWidth)) <= 390, "điện thoại: không cuộn ngang");

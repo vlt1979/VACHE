@@ -22,6 +22,7 @@ Dành cho thành viên nhóm và trợ lý AI (Claude của người khác) tham
 | Đăng nhập bản chính thức: **số điện thoại + OTP Zalo**, không mật khẩu | Người cao tuổi khó nhớ mật khẩu |
 | Chợ: **hoa hồng 1 tầng**, Hội **không kinh doanh trực tiếp**, không nhãn “VACHE khuyên dùng” | Tránh đa cấp, giữ uy tín pháp lý của Hội |
 | Kênh Chợ ưu tiên **Zalo Mini App** | Người cao tuổi đã quen Zalo |
+| Chợ (`cho/`) dùng **giao diện mua sắm thông thường**, không theo chuẩn chữ to của trang quản trị | Quyết định của chủ dự án: Chợ phục vụ mọi lứa tuổi |
 
 ## 3. Hiện trạng (01/12/2026)
 - ✅ `quan-tri/`: bản trình diễn đầy đủ (soạn bài + AI + nói thành chữ, chỉnh ảnh, duyệt bài, hội viên, doanh nghiệp, cơ cấu tổ chức, phân quyền, nhật ký, cài đặt, chọn AI).

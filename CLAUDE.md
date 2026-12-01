@@ -19,6 +19,8 @@ Website của **Hội Giáo dục Chăm sóc Sức khỏe Cộng đồng Việt 
 1. **Giao diện tiếng Việt có dấu**, lời lẽ lễ phép, đơn giản. Không dùng thuật ngữ kỹ thuật trên giao diện.
 2. **Thiết kế cho người cao tuổi:** chữ nền ≥ 19px (dùng biến `--fs`), nút cao ≥ 48px, tương phản cao, mỗi màn hình một việc chính,
    thao tác nguy hiểm phải hỏi xác nhận, luôn có đường quay lại. Dùng token màu trong `quan-tri/app.css` (`--brand #d0021b`, `--accent #f9dc1c`).
+   **Ngoại lệ — Chợ Sức khỏe (`cho/`)**: theo quyết định của chủ dự án, dùng **giao diện thương mại điện tử thông thường**
+   (chữ 15px, lưới sản phẩm, tìm kiếm — xem `cho/cho.css`). Vẫn giữ token màu, hỏi xác nhận thao tác nguy hiểm, đường quay lại.
 3. **Không có bước build** cho `quan-tri/`: giữ JS thuần, không thêm framework/npm cho phần chạy trên trình duyệt.
    Mọi đường dẫn tương đối (site chạy cả ở tên miền gốc lẫn đường dẫn con `/VACHE/`).
 4. **Không bao giờ đưa khóa API, mật khẩu, mã truy cập vào repo hoặc vào code chạy trên trình duyệt.** Khóa nằm trong `wrangler secret`.
