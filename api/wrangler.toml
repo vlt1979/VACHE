@@ -1,0 +1,8 @@
+name = "vache-ai"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Các địa chỉ được phép gọi (cách nhau bằng dấu phẩy)
+ALLOWED_ORIGINS = "https://suckhoecongdong.net.vn,https://vlt1979.github.io"

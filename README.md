@@ -18,6 +18,13 @@ Preview URL: https://vlt1979.github.io/vache/
    185.199.110.153, 185.199.111.153; CNAME `www` → `vlt1979.github.io`.
 3. Settings → Pages → Custom domain → `suckhoecongdong.net.vn`, tick *Enforce HTTPS*.
 
+## Trang quản trị (mới)
+- `quan-tri/` — trang quản trị cho Ban biên tập & quản lý hội viên: soạn bài có trợ lý AI và nói thành chữ,
+  duyệt bài, hội viên (loại / chức danh / đơn vị), phân quyền, nhật ký. Mở: `<địa chỉ trang>/quan-tri/`.
+  Bản trình diễn: dữ liệu lưu trong trình duyệt.
+- `api/` — máy chủ AI trung gian (Cloudflare Worker + Claude). Xem `api/README.md`.
+- `docs/` — báo cáo kỹ thuật, chiến lược Chợ Sức khỏe, kịch bản họp.
+
 ## Notes
 - Static site: "Đăng nhập" and the membership form display as on the original but have no
   backend (the original did not submit data either).
