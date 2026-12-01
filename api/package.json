@@ -1,0 +1,8 @@
+{
+  "name": "vache-ai",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.15.0" },
+  "devDependencies": { "wrangler": "^4" }
+}
