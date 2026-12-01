@@ -8,7 +8,7 @@ Dành cho thành viên nhóm và trợ lý AI (Claude của người khác) tham
 - **Dễ dùng cho mọi người** → trang quản trị “thông minh”: nói thành chữ, trợ lý AI sửa giúp, ít bước; cỡ chữ bình thường, có thể phóng to trong Cài đặt.
 - **Phân quyền rõ ràng**: Văn phòng TW Hội quản trị; Tổng biên tập duyệt bài; biên tập viên viết bài; thư ký chi hội quản lý hội viên đơn vị mình.
 - **Nguồn kinh phí bền vững**: “Trang Tiện ích Hội viên VACHE” (hợp tác Droppii) — hội viên mua sỉ/lẻ, nền tảng hưởng % giao dịch, Quỹ Hội nhận phần trích minh bạch.
-- Yêu cầu gốc của Hội (5 mảng nội dung + 5 câu hỏi quản trị): xem `docs/HOP-13H30.md` và `docs/BAO-CAO-KY-THUAT.md`.
+- Yêu cầu gốc của Hội (5 mảng nội dung + 5 câu hỏi quản trị): xem `docs/BAO-CAO-KY-THUAT.md`.
 
 ## 2. Quyết định đã chốt — đừng làm lại hoặc đi ngược
 | Quyết định | Lý do |
@@ -24,9 +24,12 @@ Dành cho thành viên nhóm và trợ lý AI (Claude của người khác) tham
 | Kênh Tiện ích ưu tiên **Zalo Mini App** | Hội viên đã quen Zalo |
 | Toàn bộ giao diện dùng **cỡ chữ bình thường** (16px quản trị, 15px Tiện ích) | Quyết định của chủ dự án |
 | Gọi là **“Trang Tiện ích của Hội viên”**, không gọi “Chợ / sàn”; tên miền do Hội chọn, nhập ở Cài đặt quản trị | Hội không được kinh doanh |
+| Nhắc hội phí ngay trên danh sách hội viên: nút Zalo / Tin nhắn / Email từng người + tick hàng loạt | Thư ký chi hội làm được trong 1 phút |
+| **Không** đưa tài liệu chiến lược kinh doanh, tỷ lệ phân chia lên repo này | Repo công khai |
 
 ## 3. Hiện trạng (01/12/2026)
-- ✅ `quan-tri/`: bản trình diễn đầy đủ (soạn bài + AI + nói thành chữ, chỉnh ảnh, duyệt bài, hội viên, doanh nghiệp, cơ cấu tổ chức, phân quyền, nhật ký, cài đặt, chọn AI).
+- ✅ `quan-tri/`: bản trình diễn đầy đủ (soạn bài + AI + nói thành chữ, chỉnh ảnh, duyệt bài, hội viên, doanh nghiệp, cơ cấu tổ chức, **hội phí & miễn giảm**, **liên lạc & nhắc phí** (nút Zalo/Tin nhắn/Email + tick hàng loạt), **báo cáo & thống kê**, phân quyền, nhật ký, cài đặt, chọn AI).
+- ⏳ Chưa làm: sổ thu & đối soát hội phí (mục 04 bản đề xuất); gửi tin tự động thật qua Zalo OA/SMS.
 - ✅ `api/`: Worker gọi Claude (SDK chính thức) / ChatGPT / Gemini (REST). Chưa triển khai — cần khóa thật.
 - ✅ `tests/quan-tri.e2e.cjs`: kiểm thử đầu-cuối.
 - ⏳ Chưa có source Astro gốc; chưa có cơ sở dữ liệu thật; “Duyệt & đăng” chưa tự lên trang công khai.
@@ -50,8 +53,8 @@ Dành cho thành viên nhóm và trợ lý AI (Claude của người khác) tham
 | 5 | CSDL Liên chi hội / Chi hội / Viện / Trung tâm / VPĐD / DN + chế độ báo cáo online | Theo mục I.3 văn bản yêu cầu của Hội |
 | 6 | Hội phí online (VietQR) + nhắc tự động qua Zalo OA | Mục I.5 |
 | 7 | Tiện ích: đưa lên thật — API đơn hàng/sản phẩm của Droppii hoặc nhà cung cấp, CSDL đơn hàng, cổng VietQR đứng tên công ty vận hành | Bản trình diễn đã có ở `tien-ich/`; giữ cấu trúc đơn hàng (`tach`) trong `tien-ich/tien-ich.js` |
-| 8 | Tiện ích: chuyển `phanChia` trong `tien-ich/config.js` lên máy chủ, Đối soát đọc từ máy chủ | Repo công khai — không để tỷ lệ nội bộ ở trình duyệt |
-| 9 | Tiện ích: Zalo Mini App dùng lại giao diện `tien-ich/`; đăng nhập OTP thay nhập mã | Kênh ưu tiên theo chiến lược |
+| 8 | Tiện ích: chuyển `phanChia` trong `tien-ich/config.js` lên máy chủ, Đối soát đọc từ máy chủ | Repo công khai — tỷ lệ chỉ nhập trên máy/máy chủ, không vào repo |
+| 9 | Tiện ích: Zalo Mini App dùng lại giao diện `tien-ich/`; đăng nhập OTP thay nhập mã | Hội viên đã quen Zalo |
 | 10 | Tiện ích: quy trình Hội đồng thẩm định duyệt sản phẩm + tải hồ sơ pháp lý trong trang quản trị | Hiện hồ sơ pháp lý là dữ liệu mẫu trong `config.js` |
 
 ## 5. Cách làm việc với Claude trên repo này
@@ -63,6 +66,5 @@ Dành cho thành viên nhóm và trợ lý AI (Claude của người khác) tham
 
 ## 6. Tài liệu liên quan
 - `docs/BAO-CAO-KY-THUAT.md` — hiện trạng kỹ thuật, lộ trình, chi phí
-- `docs/CHIEN-LUOC-TIEN-ICH-VACHE.md` — chiến lược Trang Tiện ích × Droppii (**nội bộ**: có tỷ lệ phân chia của nền tảng)
-- `docs/HOP-13H30.md` — kịch bản họp với lãnh đạo Hội
+- Chiến lược Chợ × Droppii và kịch bản họp là **tài liệu nội bộ**, không lưu trên repo công khai — xin chủ dự án khi cần.
 - `api/README.md` — triển khai máy chủ AI

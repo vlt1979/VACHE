@@ -27,7 +27,7 @@ Website của **Hội Giáo dục Chăm sóc Sức khỏe Cộng đồng Việt 
 6. Mỗi thao tác thay đổi dữ liệu trong trang quản trị phải gọi `log(...)` (nhật ký minh bạch) và kiểm tra quyền bằng `can("…")`.
    Thêm quyền mới: khai báo ở `SEED.permissions` và `SEED.matrix` trong `seed.js`.
 7. Nội dung y tế: không viết lời quảng cáo kiểu “chữa khỏi”, “thay thế thuốc”; không gắn “VACHE chứng nhận/khuyên dùng” lên sản phẩm.
-8. **Trang Tiện ích Hội viên** (`tien-ich/`) — Hội không được kinh doanh nên **không gọi là “chợ/sàn”** trên giao diện của Hội: hoa hồng **chỉ 1 tầng**, không phí gia nhập, không ký quỹ — tránh mô hình đa cấp. Xem `docs/CHIEN-LUOC-TIEN-ICH-VACHE.md`.
+8. **Trang Tiện ích Hội viên** (`tien-ich/`) — Hội không được kinh doanh nên **không gọi là “chợ/sàn”** trên giao diện của Hội: hoa hồng **chỉ 1 tầng**, không phí gia nhập, không ký quỹ — tránh mô hình đa cấp. Chi tiết trong tài liệu chiến lược (nội bộ, không lưu trên repo công khai — xin chủ dự án). **Không** đưa tỷ lệ phân chia vào repo.
 
 ## Kiểm thử trước khi đẩy code
 ```bash

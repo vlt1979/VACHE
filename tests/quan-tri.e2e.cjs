@@ -59,8 +59,48 @@ const ok = (cond, msg) => { console.log((cond ? "  ✔ " : "  ✘ ") + msg); if 
   console.log("Quản trị: phân quyền, nhật ký, cài đặt AI");
   await relogin("Văn phòng TW Hội");
   await p.click('a[href="#/phan-quyen"]'); await p.waitForSelector(".matrix input");
-  ok((await p.$$(".matrix input")).length === 15 * 5, "ma trận 15 quyền × 5 vai trò");
+  ok((await p.$$(".matrix input")).length === 18 * 5, "ma trận 18 quyền × 5 vai trò");
   ok(await p.isVisible('#side a[data-ext="doi-soat-tienich"]'), "menu quản trị có mục Đối soát Tiện ích");
+
+  console.log("03 · Chính sách hội phí");
+  await p.click('a[href="#/hoi-phi"]'); await p.waitForSelector("#saveP");
+  ok((await p.textContent("#main")).includes("Hội viên từ 80 tuổi"), "có diện miễn giảm theo tuổi");
+  await p.fill("#m-chinh-thuc-ca-nhan", "250000");
+  await p.click("#saveP"); await p.click("#ok"); await p.waitForSelector("#saveP");
+  ok((await p.inputValue("#m-chinh-thuc-ca-nhan")).replace(/\D/g, "") === "250000", "lưu mức hội phí mới");
+  ok((await p.textContent("#main")).includes("125.000"), "hội viên 81 tuổi được giảm 50% (125.000 đ)");
+  await p.screenshot({ path: SHOTS + "hoi-phi.png", fullPage: true });
+
+  console.log("Nhắc phí ngay trên danh sách hội viên");
+  await p.click('a[href="#/hoi-vien"]'); await p.waitForSelector("#tbl tbody tr");
+  const sms = await p.getAttribute('a.cbtn.sms[data-nhac="HV0006"]', "href");
+  ok(sms && sms.startsWith("sms:0988000006") && decodeURIComponent(sms).includes("125.000"), "nút Tin nhắn cạnh hội viên chưa đóng, tin có đúng số tiền");
+  ok(!!(await p.$('a.cbtn.zalo[href="https://zalo.me/0988000006"]')), "nút Zalo mở đúng số điện thoại");
+  ok(!!(await p.$('a.cbtn.mail[data-nhac="HV0006"]')), "nút Email khi hội viên có email");
+  await p.click("#chonNo");
+  const nChon = await p.$$eval("[data-chon]:checked", (x) => x.length);
+  ok(nChon === 3, "tick hàng loạt: chọn đúng 3 người đang hoạt động chưa đóng phí (có " + nChon + ")");
+  await p.screenshot({ path: SHOTS + "nhac-phi-danh-sach.png" });
+  await p.click("#nhacChon"); await p.waitForSelector("#guiTuDong");
+  ok((await p.inputValue("#mau")).includes("{sotien}"), "có tin nhắn soạn sẵn");
+  ok((await p.$$(".nhac-row")).length === 3, "hộp nhắc phí liệt kê 3 người, mỗi người một tin riêng");
+  await p.screenshot({ path: SHOTS + "nhac-phi-hang-loat.png" });
+  await p.click("#guiTuDong"); await p.click("#ok"); await p.waitForSelector("#tbl tbody tr");
+  ok((await p.$$(".nhac-ok")).length === 3, "ghi nhận “Đã nhắc” cho 3 người");
+
+  console.log("05 · Liên lạc & nhắc phí");
+  await p.click('a[href="#/lien-lac"]'); await p.waitForSelector("#send");
+  ok((await p.textContent("#prev")).includes("250.000"), "xem trước tin có số tiền riêng từng người");
+  await p.click("#send"); await p.click("#ok"); await p.waitForSelector("#send");
+  ok((await p.$$("table.tbl tbody tr")).length === 2, "lịch sử ghi 2 lần gửi (nhắc hàng loạt + gửi tin)");
+  await p.screenshot({ path: SHOTS + "lien-lac.png", fullPage: true });
+
+  console.log("07 · Báo cáo & thống kê");
+  await p.click('a[href="#/bao-cao"]'); await p.waitForSelector("#rpTbl");
+  ok((await p.$$(".hb-row")).length > 5, "có biểu đồ hội viên & hội phí");
+  await p.screenshot({ path: SHOTS + "bao-cao.png", fullPage: true });
+  await p.selectOption("#dv", "ch-hn");
+  ok((await p.textContent("#rpTbl tbody tr")).includes("Chi hội Hà Nội"), "lọc báo cáo theo Chi hội Hà Nội");
   await p.click('a[href="#/nhat-ky"]'); await p.waitForSelector("h1:has-text('Nhật ký')");
   ok((await p.$$("tbody tr")).length > 5, "nhật ký có ghi thao tác");
   await p.click('a[href="#/cai-dat"]'); await p.waitForSelector("h1:has-text('Cài đặt')");

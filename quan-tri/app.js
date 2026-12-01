@@ -23,11 +23,18 @@
         { id: "p-demo1", title: "Chi hội Hà Nội tổ chức khám sức khỏe miễn phí cho người cao tuổi", cat: "Chi hội địa phương", sapo: "", html: "<p>sáng ngày 28/11, chi hội hà nội đã phối hợp với trạm y tế phường tổ chức khám sức khỏe miễn phí cho hơn 200 người cao tuổi .</p><p>Chương trình nhận được sự hưởng ứng nhiệt tình của bà con.</p>", cover: "", status: "pending", author: "u3", created: Date.now() - 864e5, updated: Date.now() - 36e5, note: "", history: [] },
         { id: "p-demo2", title: "Thông báo lịch họp Ban Thường vụ tháng 12", cat: "Thông báo", sapo: "", html: "<p>Văn phòng TW Hội trân trọng thông báo lịch họp Ban Thường vụ...</p>", cover: "", status: "draft", author: "u3", created: Date.now() - 2 * 864e5, updated: Date.now() - 2 * 864e5, note: "", history: [] }
       ],
-      log: [], settings: { aiEndpoint: "", aiToken: "", size: "" }, session: null
+      log: [], settings: { aiEndpoint: "", aiToken: "", size: "" }, session: null,
+      feePolicy: clone(SEED.feePolicy), messages: [], v: 2
     };
   }
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || freshState(); } catch (e) { S = freshState(); }
+  /* Nâng cấp dữ liệu đã lưu từ bản cũ: thêm chính sách hội phí, lịch sử tin, quyền mới. */
+  if ((S.v || 1) < 2) {
+    S.feePolicy = S.feePolicy || clone(SEED.feePolicy); S.messages = S.messages || [];
+    Object.entries(SEED.matrix).forEach(([r, perms]) => { S.matrix[r] = S.matrix[r] || []; perms.forEach((p) => { if (!S.matrix[r].includes(p)) S.matrix[r].push(p); }); });
+    S.v = 2;
+  }
   /* Nâng cấp dữ liệu cũ: quyền mới khai báo trong seed.js (ví dụ "tienich.doisoat") được cấp cho vai trò mặc định đúng một lần. */
   S.knownPerms = S.knownPerms || SEED.permissions.filter(([p]) => p !== "tienich.doisoat").map(([p]) => p);
   SEED.permissions.forEach(([p]) => {
@@ -80,7 +87,8 @@
     kiem_tra: "Kiểm tra trước khi đăng",
     viet_tu_y: "Viết bài từ ý chính",
     chu_thich_anh: "Viết chú thích ảnh",
-    hoi_dap: "Hỏi cách sử dụng"
+    hoi_dap: "Hỏi cách sử dụng",
+    soan_tin: "Viết lại tin nhắn gửi hội viên"
   };
   const aiConnected = () => !!S.settings.aiEndpoint;
   const PROVIDERS = {
@@ -168,6 +176,7 @@
       case "viet_tu_y": return "<p>" + sentences.map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join("</p><p>") + "</p>";
       case "chu_thich_anh": return "Ảnh: Hoạt động của Hội Giáo dục Chăm sóc Sức khỏe Cộng đồng Việt Nam." + tag;
       case "hoi_dap": return faq(text) + tag;
+      case "soan_tin": return (text || "").replace(/\s+/g, " ").trim() + tag;
     }
     return text;
   }
@@ -256,6 +265,9 @@
     ["hoi-vien", "👥", "Hội viên", "member.view"],
     ["doanh-nghiep", "🏢", "Doanh nghiệp", "member.view"],
     ["to-chuc", "🏛", "Cơ cấu tổ chức", "member.view"],
+    ["hoi-phi", "💰", "Hội phí", "member.fee"],
+    ["lien-lac", "✉️", "Liên lạc & nhắc phí", "member.message"],
+    ["bao-cao", "📊", "Báo cáo & thống kê", "report.view"],
     ["Trang Tiện ích Hội viên", null],
     ["tien-ich", "🏠", "Mở Trang Tiện ích", null, () => tienIchUrl()],
     ["doi-soat-tienich", "📊", "Đối soát Tiện ích", "tienich.doisoat", () => tienIchUrl() + "#/doi-soat"],
@@ -511,7 +523,7 @@
     const all = S.members.filter((x) => !scope || scope.has(x.donVi));
     const sel = (id, label, opts) => `<select class="inp" id="${id}" style="max-width:240px" aria-label="${label}"><option value="">${label}: tất cả</option>${Object.entries(opts).map(([k, v]) => `<option value="${k}" ${fstate[id] === k ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>`;
     m.innerHTML = `<div class="row"><div><h1>Hội viên</h1><p class="lead">${scope ? "Đang xem hội viên thuộc " + esc(me().donvi) + " và đơn vị cấp dưới." : "Toàn bộ hội viên của Hội."}</p></div><div class="sp"></div>
-        ${can("member.edit") ? `<button class="btn" id="add">➕ Thêm hội viên</button>` : ""}<button class="btn gray" id="csv">⬇ Xuất Excel (CSV)</button>${can("member.edit") ? `<button class="btn gray" id="imp">⬆ Nhập từ Excel</button>` : ""}${can("member.fee") ? `<button class="btn yellow" id="remind">🔔 Nhắc hội phí</button>` : ""}</div>
+        ${can("member.edit") ? `<button class="btn" id="add">➕ Thêm hội viên</button>` : ""}<button class="btn gray" id="csv">⬇ Xuất Excel (CSV)</button>${can("member.edit") ? `<button class="btn gray" id="imp">⬆ Nhập từ Excel</button>` : ""}${can("member.message") ? `<a class="btn yellow" href="#/lien-lac?mau=hoi-phi">🔔 Nhắc hội phí</a>` : ""}</div>
       <div class="grid g3" style="margin-bottom:6px">
         ${["chinh-thuc", "danh-du", "lien-ket"].map((k) => `<div class="card stat"><div class="lb">${SEED.loaiHoiVien[k]}</div><div class="v">${all.filter((x) => x.loai === k).length}</div></div>`).join("")}
       </div>
@@ -524,24 +536,34 @@
         ${sel("tt", "Trạng thái", Object.fromEntries(Object.entries(TT).map(([k, v]) => [k, v[0]])))}
         <button class="btn gray sm" id="clr">Xóa lọc</button>
       </div>
+      ${can("member.message") ? `<div class="bulk-bar" id="bulk"><span id="bulkN"></span><button class="btn gray sm" id="chonNo">☑ Chọn tất cả người chưa đóng phí</button><button class="btn gray sm" id="boChon">Bỏ chọn</button><div class="sp"></div><button class="btn yellow" id="nhacChon">🔔 Gửi nhắc phí cho người đã chọn</button></div>` : ""}
       <div id="tbl"></div>`;
     const draw = () => {
       const qq = fstate.q.toLowerCase();
       const rows = all.filter((x) => (!qq || (x.ten + x.id + x.sdt).toLowerCase().includes(qq)) && (!fstate.loai || x.loai === fstate.loai) && (!fstate.chuc || x.chucDanh === fstate.chuc) && (!fstate.dv || x.donVi === fstate.dv) && (!fstate.hp || x.hoiPhi === fstate.hp) && (!fstate.tt || x.trangThai === fstate.tt));
-      $("#tbl", m).innerHTML = rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Mã</th><th>Họ tên / Tổ chức</th><th>Loại hội viên</th><th>Chức danh</th><th>Đơn vị</th><th>Hội phí</th><th>Trạng thái</th><th></th></tr></thead><tbody>
-        ${rows.map((x) => `<tr><td>${esc(x.id)}</td><td><b>${esc(x.ten)}</b><div class="lead" style="margin:0;font-size:.8em">${x.chuThe === "to-chuc" ? "🏢 Tổ chức" : "👤 Cá nhân"}${x.sdt ? " · " + esc(x.sdt) : ""}</div></td><td>${esc(SEED.loaiHoiVien[x.loai])}</td><td>${esc(x.chucDanh ? SEED.chucDanh[x.chucDanh] : "—")}</td><td>${esc(donViName(x.donVi))}</td><td><span class="tag ${HP[x.hoiPhi][1]}">${HP[x.hoiPhi][0]}</span></td><td><span class="tag ${TT[x.trangThai][1]}">${TT[x.trangThai][0]}</span></td>
+      $("#tbl", m).innerHTML = rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr>${can("member.message") ? `<th style="width:44px"><input type="checkbox" class="big-check" id="chonHet" aria-label="Chọn tất cả hội viên đang hiển thị"></th>` : ""}<th>Mã</th><th>Họ tên / Tổ chức</th><th>Loại hội viên</th><th>Chức danh</th><th>Đơn vị</th><th>Hội phí</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+        ${rows.map((x) => `<tr class="${chonHV.has(x.id) ? "sel" : ""}">${can("member.message") ? `<td><input type="checkbox" class="big-check" data-chon="${esc(x.id)}" ${chonHV.has(x.id) ? "checked" : ""} aria-label="Chọn ${esc(x.ten)}"></td>` : ""}<td>${esc(x.id)}</td><td><b>${esc(x.ten)}</b><div class="lead" style="margin:0;font-size:.8em">${x.chuThe === "to-chuc" ? "🏢 Tổ chức" : "👤 Cá nhân"}${x.sdt ? " · " + esc(x.sdt) : ""}</div></td><td>${esc(SEED.loaiHoiVien[x.loai])}</td><td>${esc(x.chucDanh ? SEED.chucDanh[x.chucDanh] : "—")}</td><td>${esc(donViName(x.donVi))}</td><td><span class="tag ${HP[x.hoiPhi][1]}">${HP[x.hoiPhi][0]}</span><div class="lead" style="margin:2px 0 0;font-size:.78em">${vnd(phaiThu(x).due)}</div>${x.hoiPhi === "chua-dong" && x.trangThai === "hoat-dong" && can("member.message") ? nutNhac(x) : ""}</td><td><span class="tag ${TT[x.trangThai][1]}">${TT[x.trangThai][0]}</span></td>
         <td style="white-space:nowrap">${x.trangThai === "cho-duyet" && can("member.approve") ? `<button class="btn sm green" data-appr="${x.id}">✔ Duyệt</button> ` : ""}${can("member.edit") ? `<button class="btn sm ghost" data-edit="${x.id}">Sửa</button>` : ""}</td></tr>`).join("")}
         </tbody></table></div><p class="lead">${rows.length} hội viên.</p>` : `<div class="card"><p>Không có hội viên nào khớp bộ lọc.</p></div>`;
       $$("[data-edit]", m).forEach((b) => b.onclick = () => memberForm(S.members.find((x) => x.id === b.dataset.edit)));
+      ganNutNhac(m);
+      const capNhat = () => { const n = chonHV.size; const bar = $("#bulk", m); if (!bar) return; bar.classList.toggle("on", n > 0); $("#bulkN", m).innerHTML = n ? `Đã chọn <b>${n}</b> hội viên` : "Tick ô bên trái để chọn nhiều hội viên"; const h = $("#chonHet", m); if (h) h.checked = rows.length > 0 && rows.every((x) => chonHV.has(x.id)); };
+      $$("[data-chon]", m).forEach((c) => c.onchange = () => { c.checked ? chonHV.add(c.dataset.chon) : chonHV.delete(c.dataset.chon); c.closest("tr").classList.toggle("sel", c.checked); capNhat(); });
+      const h = $("#chonHet", m); if (h) h.onchange = () => { rows.forEach((x) => h.checked ? chonHV.add(x.id) : chonHV.delete(x.id)); draw(); };
+      capNhat();
       $$("[data-appr]", m).forEach((b) => b.onclick = () => { const x = S.members.find((y) => y.id === b.dataset.appr); x.trangThai = "hoat-dong"; save(); log("Duyệt kết nạp hội viên", x.ten); toast("Đã duyệt kết nạp " + x.ten); render(); });
     };
     $("#q", m).oninput = (e) => { fstate.q = e.target.value; draw(); };
     ["loai", "chuc", "dv", "hp", "tt"].forEach((k) => $("#" + k, m).onchange = (e) => { fstate[k] = e.target.value; draw(); });
     $("#clr", m).onclick = () => { Object.keys(fstate).forEach((k) => fstate[k] = ""); render(); };
+    if ($("#bulk", m)) {
+      $("#chonNo", m).onclick = () => { all.filter((x) => x.hoiPhi === "chua-dong" && x.trangThai === "hoat-dong").forEach((x) => chonHV.add(x.id)); draw(); };
+      $("#boChon", m).onclick = () => { chonHV.clear(); draw(); };
+      $("#nhacChon", m).onclick = () => { const chon = S.members.filter((x) => chonHV.has(x.id)); if (!chon.length) return toast("Xin tick chọn ít nhất một hội viên."); nhacHangLoat(chon); };
+    }
     const add = $("#add", m); if (add) add.onclick = () => memberForm(null);
     $("#csv", m).onclick = () => exportCSV(all);
     const imp = $("#imp", m); if (imp) imp.onclick = importCSV;
-    const rem = $("#remind", m); if (rem) rem.onclick = () => feeReminder(all.filter((x) => x.hoiPhi === "chua-dong"));
     draw();
     if (q.get("them") && can("member.edit")) { history.replaceState(null, "", "#/hoi-vien"); memberForm(null); }
   }
@@ -571,9 +593,12 @@
         <div><label class="f">Hội phí năm nay</label><select class="inp" id="hoiPhi" ${can("member.fee") ? "" : "disabled"}>${opt(Object.fromEntries(Object.entries(HP).map(([k, v]) => [k, v[0]])), x.hoiPhi)}</select></div>
         <div><label class="f">Trạng thái</label><select class="inp" id="trangThai" ${can("member.approve") ? "" : "disabled"}>${opt(Object.fromEntries(Object.entries(TT).map(([k, v]) => [k, v[0]])), x.trangThai)}</select></div>
       </div>
+      <div class="notice i" id="feeInfo" style="margin-top:14px"></div>
       <div class="row end" style="margin-top:18px"><button class="btn gray" data-close>Hủy</button><button class="btn" id="ok">💾 Lưu hồ sơ</button></div>`,
       (bg, close) => {
         $(".mic-btn", bg).onclick = (e) => dictate(e.currentTarget, (t) => { $("#ten", bg).value = t; });
+        const fee = () => { const t = { ...x }; ["chuThe", "loai", "chucDanh", "namSinh", "hoiPhi"].forEach((k) => t[k] = $("#" + k, bg).value); const f = phaiThu(t); $("#feeInfo", bg).innerHTML = `💰 Hội phí năm ${S.feePolicy.nam}: <b>${vnd(f.due)}</b>${f.pct ? ` (mức gốc ${vnd(f.base)}, giảm ${f.pct}% — ${esc(f.lyDo)})` : ""}`; };
+        ["chuThe", "loai", "chucDanh", "namSinh", "hoiPhi"].forEach((k) => $("#" + k, bg).addEventListener("input", fee)); fee();
         $("#ok", bg).onclick = () => {
           ["chuThe", "id", "ten", "loai", "chucDanh", "donVi", "sdt", "tinh", "namSinh", "ketNap", "hoiPhi", "trangThai"].forEach((k) => x[k] = $("#" + k, bg).value.trim());
           if (!x.ten) { toast("Xin nhập họ tên."); return; }
@@ -606,15 +631,6 @@
         save(); log("Nhập hội viên từ Excel", `${added} thêm, ${dup} trùng`);
         $("#res", bg).innerHTML = `<div class="notice y">✔ Đã nhập <b>${added}</b> hồ sơ. Bỏ qua <b>${dup}</b> hồ sơ trùng.</div>`;
       };
-    });
-  }
-  function feeReminder(list) {
-    const year = new Date().getFullYear();
-    const msg = (x) => `Kính gửi ${x.ten}, Văn phòng TW Hội GDCSSKCĐ Việt Nam trân trọng nhắc hội phí năm ${year}. Hội viên có thể đóng tại chi hội hoặc chuyển khoản theo hướng dẫn trên trang suckhoecongdong.net.vn. Trân trọng cảm ơn!`;
-    modal(`<h2>🔔 Nhắc hội phí (${list.length} hội viên)</h2><p class="lead">Bấm “Chép” rồi dán vào Zalo / tin nhắn. Bản chính thức sẽ gửi tự động qua Zalo OA và email.</p>
-      ${list.map((x) => `<div class="card" style="margin:8px 0;padding:12px 14px"><b>${esc(x.ten)}</b> ${x.sdt ? "· " + esc(x.sdt) : ""}<p style="margin:6px 0;font-size:.88em">${esc(msg(x))}</p><button class="btn sm gray" data-cp="${esc(x.id)}">📋 Chép</button></div>`).join("") || "<p>Không có ai chưa đóng. 🎉</p>"}
-      <div class="row end"><button class="btn gray" data-close>Đóng</button></div>`, (bg) => {
-      $$("[data-cp]", bg).forEach((b) => b.onclick = () => { const x = list.find((y) => y.id === b.dataset.cp); navigator.clipboard?.writeText(msg(x)); b.textContent = "✔ Đã chép"; log("Nhắc hội phí", x.ten); });
     });
   }
 
@@ -732,8 +748,284 @@
     });
   }
 
+  /* ================= Tiện ích tiền & biểu đồ ================= */
+  const vnd = (n) => (Math.round(n || 0)).toLocaleString("vi-VN") + " đ"; // khoảng trắng không ngắt dòng
+  const tuoi = (m) => (m.namSinh ? new Date().getFullYear() - Number(m.namSinh) : null);
+  /* Hội phí phải đóng của một hội viên theo chính sách hiện hành (03). */
+  function phaiThu(m) {
+    const P = S.feePolicy;
+    const base = Number(P.muc[m.loai]?.[m.chuThe] || 0);
+    if (m.hoiPhi === "mien") return { base, pct: 100, due: 0, lyDo: "Được miễn (ghi trên hồ sơ)" };
+    let best = { pct: 0, lyDo: "" };
+    P.mienGiam.filter((r) => r.bat).forEach((r) => {
+      const hit = r.kieu === "tuoi" ? (tuoi(m) ?? 0) >= Number(r.gia) : r.kieu === "loai" ? m.loai === r.gia : r.kieu === "chuc" ? m.chucDanh === r.gia : r.kieu === "chuThe" ? m.chuThe === r.gia : false;
+      if (hit && Number(r.pct) > best.pct) best = { pct: Number(r.pct), lyDo: r.ten };
+    });
+    return { base, pct: best.pct, due: Math.round(base * (100 - best.pct) / 100), lyDo: best.lyDo };
+  }
+  /* Biểu đồ thanh ngang một chuỗi: thanh ≤ 22px, đầu bo 4px, số ở đầu thanh, rê chuột hiện chi tiết. */
+  function hbars(rows, fmt = (v) => v) {
+    const max = Math.max(1, ...rows.map((r) => r.value));
+    return `<div class="hb">${rows.map((r) => `<div class="hb-row" tabindex="0" title="${esc(r.label)}: ${esc(fmt(r.value))}"><span class="hb-lb">${esc(r.label)}</span><span class="hb-track"><span class="hb-bar" style="width:${(r.value / max) * 100}%"></span><span class="hb-val">${esc(fmt(r.value))}</span></span></div>`).join("")}</div>`;
+  }
+  /* Biểu đồ thanh xếp chồng 2 phần: Đã thu / Còn phải thu (có chú giải). */
+  function stackBars(rows) {
+    const max = Math.max(1, ...rows.map((r) => r.a + r.b));
+    return `<div class="legend"><span><i style="background:var(--series-1)"></i>Đã thu</span><span><i style="background:var(--series-2)"></i>Còn phải thu</span></div>
+      <div class="hb">${rows.map((r) => `<div class="hb-row" tabindex="0" title="${esc(r.label)} — Đã thu: ${vnd(r.a)} · Còn phải thu: ${vnd(r.b)}"><span class="hb-lb">${esc(r.label)}</span><span class="hb-track"><span class="hb-bar" style="width:${(r.a / max) * 100}%"></span>${r.b ? `<span class="hb-bar s2" style="width:${(r.b / max) * 100}%"></span>` : ""}<span class="hb-val">${r.a + r.b ? Math.round((r.a / (r.a + r.b)) * 100) + "% đã thu" : "—"}</span></span></div>`).join("")}</div>`;
+  }
+
+  /* ================= 03 · Chính sách hội phí ================= */
+  const KIEU_MG = { tuoi: "Tuổi từ … trở lên", loai: "Loại hội viên", chuc: "Chức danh", chuThe: "Cá nhân / Tổ chức" };
+  function giaTriMG(r) {
+    if (r.kieu === "tuoi") return "từ " + r.gia + " tuổi";
+    if (r.kieu === "loai") return SEED.loaiHoiVien[r.gia] || r.gia;
+    if (r.kieu === "chuc") return SEED.chucDanh[r.gia] || r.gia;
+    return r.gia === "to-chuc" ? "Tổ chức" : "Cá nhân";
+  }
+  function viewFees(m) {
+    const P = S.feePolicy, edit = can("fee.policy");
+    const scope = scopeIds(); const mem = S.members.filter((x) => (!scope || scope.has(x.donVi)) && x.trangThai === "hoat-dong");
+    const tong = mem.reduce((s, x) => s + phaiThu(x).due, 0);
+    const daThu = mem.filter((x) => x.hoiPhi === "da-dong").reduce((s, x) => s + phaiThu(x).due, 0);
+    const inp = (id, v, w = 170) => edit ? `<input class="inp money" id="${id}" value="${Number(v).toLocaleString("vi-VN")}" inputmode="numeric" style="max-width:${w}px">` : `<b>${vnd(v)}</b>`;
+    m.innerHTML = `<div class="row"><div><h1>Hội phí</h1><p class="lead">Mức hội phí, miễn giảm và phí thành lập đơn vị. ${edit ? "Sửa xong bấm <b>Lưu chính sách</b>." : "Chỉ Quản trị hệ thống được sửa chính sách."}</p></div><div class="sp"></div>${edit ? `<button class="btn" id="saveP">💾 Lưu chính sách</button>` : ""}</div>
+      <div class="notice y">ℹ️ <div>Các mức phí dưới đây là <b>số mẫu</b> để trình diễn. Ban Thường vụ Hội quyết định mức chính thức.</div></div>
+      <div class="grid g3">${stat("🧾", "Phải thu năm " + P.nam, vnd(tong))}${stat("✅", "Đã thu", vnd(daThu))}${stat("⏳", "Còn phải thu", vnd(tong - daThu))}</div>
+
+      <div class="sec-title"><h2>Mức hội phí năm <span id="namLb">${P.nam}</span></h2></div>
+      <div class="card"><div class="row" style="margin-bottom:10px"><label class="f" style="margin:0">Năm áp dụng</label>${edit ? `<input class="inp" id="nam" value="${P.nam}" inputmode="numeric" style="max-width:120px">` : `<b>${P.nam}</b>`}<label class="f" style="margin:0 0 0 12px">Hạn đóng</label>${edit ? `<input class="inp" type="date" id="han" value="${P.hanDong}" style="max-width:200px">` : `<b>${new Date(P.hanDong).toLocaleDateString("vi-VN")}</b>`}</div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Loại hội viên</th><th>👤 Cá nhân (đồng/năm)</th><th>🏢 Tổ chức (đồng/năm)</th></tr></thead><tbody>
+        ${Object.entries(SEED.loaiHoiVien).map(([k, l]) => `<tr><td><b>${esc(l)}</b></td><td>${inp(`m-${k}-ca-nhan`, P.muc[k]["ca-nhan"])}</td><td>${inp(`m-${k}-to-chuc`, P.muc[k]["to-chuc"])}</td></tr>`).join("")}
+        </tbody></table></div></div>
+
+      <div class="sec-title"><h2>Miễn, giảm hội phí</h2></div>
+      <p class="lead">Nếu một hội viên thuộc nhiều diện, hệ thống áp dụng mức giảm <b>cao nhất</b>.</p>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Áp dụng</th><th>Tên diện</th><th>Điều kiện</th><th>Mức giảm</th><th>Số hội viên thuộc diện</th>${edit ? "<th></th>" : ""}</tr></thead><tbody>
+      ${P.mienGiam.map((r, i) => `<tr><td><input type="checkbox" class="big-check" data-bat="${i}" ${r.bat ? "checked" : ""} ${edit ? "" : "disabled"} aria-label="Áp dụng ${esc(r.ten)}"></td><td><b>${esc(r.ten)}</b></td><td>${esc(KIEU_MG[r.kieu])}: ${esc(giaTriMG(r))}</td><td>${edit ? `<input class="inp" data-pct="${i}" value="${r.pct}" inputmode="numeric" style="max-width:90px;display:inline-block"> %` : `<b>${r.pct}%</b>`}</td><td>${mem.filter((x) => phaiThu(x).lyDo === r.ten).length}</td>${edit ? `<td><button class="btn sm gray" data-delmg="${i}">Bỏ</button></td>` : ""}</tr>`).join("")}
+      </tbody></table></div>
+      ${edit ? `<button class="btn ghost" id="addMG" style="margin-top:12px">➕ Thêm diện miễn giảm</button>` : ""}
+
+      <div class="sec-title"><h2>Phí thành lập đơn vị</h2></div>
+      <div class="tbl-wrap"><table class="tbl"><tbody>${P.phiThanhLap.map((f, i) => `<tr><td><b>${esc(f.ten)}</b></td><td>${inp("tl-" + i, f.tien, 220)}</td></tr>`).join("")}</tbody></table></div>
+
+      <div class="sec-title"><h2>Hội phí từng hội viên theo chính sách</h2></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Hội viên</th><th>Loại</th><th>Mức gốc</th><th>Giảm</th><th>Phải đóng</th><th>Tình trạng</th></tr></thead><tbody>
+      ${mem.map((x) => { const f = phaiThu(x); return `<tr><td><b>${esc(x.ten)}</b><div class="lead" style="margin:0;font-size:.8em">${esc(x.id)} · ${esc(donViName(x.donVi))}</div></td><td>${esc(SEED.loaiHoiVien[x.loai])}</td><td>${vnd(f.base)}</td><td>${f.pct ? `${f.pct}%<div class="lead" style="margin:0;font-size:.78em">${esc(f.lyDo)}</div>` : "—"}</td><td><b>${vnd(f.due)}</b></td><td><span class="tag ${HP[x.hoiPhi][1]}">${HP[x.hoiPhi][0]}</span></td></tr>`; }).join("")}
+      </tbody></table></div>`;
+    if (!edit) return;
+    const num = (v) => Number(String(v).replace(/[^\d]/g, "")) || 0;
+    $$(".money", m).forEach((i) => i.addEventListener("blur", () => { i.value = num(i.value).toLocaleString("vi-VN"); }));
+    $$("[data-bat]", m).forEach((c) => c.onchange = () => { P.mienGiam[+c.dataset.bat].bat = c.checked; });
+    $$("[data-delmg]", m).forEach((b) => b.onclick = async () => { const r = P.mienGiam[+b.dataset.delmg]; if (await confirmBox(`Bỏ diện miễn giảm “${r.ten}”?`, "Bỏ")) { P.mienGiam.splice(+b.dataset.delmg, 1); save(); log("Bỏ diện miễn giảm", r.ten); render(); } });
+    $("#saveP", m).onclick = async () => {
+      if (!(await confirmBox("Lưu chính sách hội phí? Số phải thu của mọi hội viên sẽ tính lại theo chính sách mới.", "Lưu"))) return;
+      P.nam = num($("#nam", m).value) || P.nam; P.hanDong = $("#han", m).value || P.hanDong;
+      Object.keys(SEED.loaiHoiVien).forEach((k) => ["ca-nhan", "to-chuc"].forEach((c) => { P.muc[k][c] = num($(`#m-${k}-${c}`, m).value); }));
+      $$("[data-pct]", m).forEach((i) => { P.mienGiam[+i.dataset.pct].pct = Math.min(100, num(i.value)); });
+      P.phiThanhLap.forEach((f, i) => { f.tien = num($("#tl-" + i, m).value); });
+      save(); log("Sửa chính sách hội phí", "Năm " + P.nam); toast("Đã lưu chính sách hội phí."); render();
+    };
+    $("#addMG", m).onclick = () => modal(`<h2>➕ Thêm diện miễn giảm</h2>
+      <label class="f">Tên diện</label><input class="inp" id="ten" placeholder="Ví dụ: Hội viên có hoàn cảnh khó khăn">
+      <label class="f">Điều kiện theo</label><select class="inp" id="kieu">${Object.entries(KIEU_MG).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>
+      <div id="giaBox"></div>
+      <label class="f">Mức giảm (%)</label><input class="inp" id="pct" value="50" inputmode="numeric" style="max-width:140px">
+      <div class="row end" style="margin-top:16px"><button class="btn gray" data-close>Hủy</button><button class="btn" id="ok">💾 Thêm</button></div>`, (bg, close) => {
+      const opts = { loai: SEED.loaiHoiVien, chuc: Object.fromEntries(Object.entries(SEED.chucDanh).filter(([k]) => k)), chuThe: { "ca-nhan": "Cá nhân", "to-chuc": "Tổ chức" } };
+      const draw = () => { const k = $("#kieu", bg).value; $("#giaBox", bg).innerHTML = k === "tuoi" ? `<label class="f">Từ bao nhiêu tuổi</label><input class="inp" id="gia" value="80" inputmode="numeric" style="max-width:140px">` : `<label class="f">Chọn</label><select class="inp" id="gia">${Object.entries(opts[k]).map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select>`; };
+      $("#kieu", bg).onchange = draw; draw();
+      $("#ok", bg).onclick = () => { const ten = $("#ten", bg).value.trim(); if (!ten) return toast("Xin nhập tên diện."); P.mienGiam.push({ id: uid("mg"), ten, kieu: $("#kieu", bg).value, gia: $("#gia", bg).value, pct: Math.min(100, Number($("#pct", bg).value) || 0), bat: true }); save(); log("Thêm diện miễn giảm", ten); close(); render(); };
+    });
+  }
+
+  /* ================= 05 · Liên lạc & nhắc phí ================= */
+  const MAU_TIN = {
+    "hoi-phi": { ten: "Nhắc hội phí", nhom: "chua-dong", noiDung: "Kính gửi {ten},\nHội Giáo dục Chăm sóc Sức khỏe Cộng đồng Việt Nam trân trọng cảm ơn Quý hội viên đã luôn đồng hành cùng Hội.\nVăn phòng TW Hội xin kính nhắc: hội phí năm {nam} của Quý hội viên là {sotien}, hạn đóng trước ngày {han}.\nQuý hội viên có thể đóng tại Chi hội hoặc chuyển khoản theo hướng dẫn tại suckhoecongdong.net.vn. Nếu đã đóng, xin Quý hội viên bỏ qua tin này.\nMọi thắc mắc xin liên hệ Văn phòng TW Hội: 0868 871 676.\nTrân trọng!" },
+    "moi-hop": { ten: "Mời họp", nhom: "tat-ca", noiDung: "Kính gửi {ten}, Hội trân trọng kính mời Quý hội viên tham dự cuộc họp vào lúc … giờ, ngày …, tại … Rất mong được đón tiếp." },
+    "thong-bao": { ten: "Thông báo chung", nhom: "tat-ca", noiDung: "Kính gửi {ten}, Văn phòng TW Hội xin thông báo: …" },
+    "chuc-mung": { ten: "Chúc mừng ngày lễ", nhom: "tat-ca", noiDung: "Kính gửi {ten}, nhân dịp …, Hội GDCSSKCĐ Việt Nam kính chúc Quý hội viên và gia đình dồi dào sức khỏe, an khang, hạnh phúc." }
+  };
+  const KENH = { zalo: "💬 Zalo", sms: "📱 Tin nhắn SMS", email: "✉️ Email" };
+  function fillTin(t, x) {
+    const f = phaiThu(x);
+    return t.replace(/\{ten\}/g, x.ten).replace(/\{sotien\}/g, vnd(f.due)).replace(/\{nam\}/g, S.feePolicy.nam).replace(/\{han\}/g, new Date(S.feePolicy.hanDong).toLocaleDateString("vi-VN"));
+  }
+  function viewContact(m, q) {
+    const scope = scopeIds();
+    const base = S.members.filter((x) => (!scope || scope.has(x.donVi)) && x.trangThai !== "tam-dung");
+    const st = { mau: MAU_TIN[q.get("mau")] ? q.get("mau") : "hoi-phi", nhom: "", kenh: new Set(["zalo"]) };
+    st.nhom = MAU_TIN[st.mau].nhom;
+    const NHOM = { "chua-dong": "Hội viên chưa đóng hội phí", "tat-ca": "Tất cả hội viên", ...Object.fromEntries(Object.entries(SEED.loaiHoiVien).map(([k, l]) => ["loai:" + k, l])), ...Object.fromEntries(S.donVi.filter((d) => !scope || scope.has(d.id)).map((d) => ["dv:" + d.id, "Đơn vị: " + d.ten])) };
+    const nguoiNhan = () => base.filter((x) => st.nhom === "tat-ca" ? true : st.nhom === "chua-dong" ? x.hoiPhi === "chua-dong" && x.trangThai === "hoat-dong" : st.nhom.startsWith("loai:") ? x.loai === st.nhom.slice(5) : x.donVi === st.nhom.slice(3));
+    m.innerHTML = `<h1>Liên lạc & nhắc phí</h1><p class="lead">Gửi tin cho nhiều hội viên cùng lúc. Mỗi người nhận tin có tên và số tiền của riêng mình.</p>
+      <div class="notice i">ℹ️ <div><b>Bản trình diễn:</b> tin được ghi vào lịch sử, <b>chưa gửi thật</b>. Bản chính thức gửi qua Zalo OA / tin nhắn / email.</div></div>
+      <div class="grid g2" style="align-items:start">
+        <div class="card">
+          <h2 style="margin-top:0">① Gửi cho ai?</h2>
+          <select class="inp" id="nhom">${Object.entries(NHOM).map(([k, l]) => `<option value="${k}" ${k === st.nhom ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
+          <p id="dem" class="lead" style="margin:8px 0 0"></p>
+          <h2>② Gửi qua đâu?</h2>
+          <div class="row">${Object.entries(KENH).map(([k, l]) => `<button class="chip ${st.kenh.has(k) ? "on" : ""}" data-kenh="${k}" aria-pressed="${st.kenh.has(k)}">${l}</button>`).join("")}</div>
+          <h2>③ Nội dung</h2>
+          <div class="row">${Object.entries(MAU_TIN).map(([k, t]) => `<button class="chip ${k === st.mau ? "on" : ""}" data-mau="${k}">${t.ten}</button>`).join("")}</div>
+          <textarea class="inp" id="nd" style="min-height:170px;margin-top:10px">${esc(MAU_TIN[st.mau].noiDung)}</textarea>
+          <p class="lead" style="font-size:.8em;margin:6px 0">Chỗ tự điền: <code>{ten}</code> tên hội viên · <code>{sotien}</code> hội phí phải đóng · <code>{nam}</code> năm · <code>{han}</code> hạn đóng</p>
+          <div class="row"><button class="btn gray sm mic-btn">🎤 Nói nội dung</button><button class="btn yellow sm" id="aiTin">🤖 Nhờ AI viết lại lễ phép</button></div>
+          <div class="row end" style="margin-top:16px"><button class="btn gray" id="copy">📋 Chép để gửi tay</button><button class="btn" id="send">📤 Gửi tin</button></div>
+        </div>
+        <div class="card"><h2 style="margin-top:0">Xem trước</h2><div id="prev"></div></div>
+      </div>
+      <div class="sec-title"><h2>Lịch sử gửi tin</h2></div>
+      ${S.messages.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Thời gian</th><th>Người gửi</th><th>Nội dung</th><th>Gửi cho</th><th>Kênh</th><th>Số người</th></tr></thead><tbody>${S.messages.slice(0, 50).map((x) => `<tr><td style="white-space:nowrap">${fmtDate(x.t)}</td><td>${esc(x.by)}</td><td><b>${esc(x.mau)}</b><div class="lead" style="margin:0;font-size:.8em">${esc(x.noiDung.slice(0, 90))}…</div></td><td>${esc(x.nhom)}</td><td>${x.kenh.map((k) => KENH[k]).join(", ")}</td><td>${x.n}</td></tr>`).join("")}</tbody></table></div>` : `<div class="card"><p>Chưa gửi tin nào.</p></div>`}`;
+    const draw = () => {
+      const list = nguoiNhan(); const nd = $("#nd", m).value;
+      const thieu = list.filter((x) => !x.sdt && !x.email).length;
+      $("#dem", m).innerHTML = `<b>${list.length}</b> người nhận${thieu ? ` · <span style="color:var(--warn)">${thieu} người chưa có số điện thoại/email</span>` : ""}`;
+      $("#prev", m).innerHTML = list.length ? list.slice(0, 3).map((x) => `<div class="msg-bubble"><b>${esc(x.ten)}</b>${x.sdt ? " · " + esc(x.sdt) : ""}<p>${esc(fillTin(nd, x))}</p></div>`).join("") + (list.length > 3 ? `<p class="lead">… và ${list.length - 3} người khác.</p>` : "") : "<p>Không có ai trong nhóm này.</p>";
+    };
+    $("#nhom", m).onchange = (e) => { st.nhom = e.target.value; draw(); };
+    $("#nd", m).oninput = draw;
+    $$("[data-kenh]", m).forEach((b) => b.onclick = () => { const k = b.dataset.kenh; st.kenh.has(k) ? st.kenh.delete(k) : st.kenh.add(k); b.classList.toggle("on", st.kenh.has(k)); b.setAttribute("aria-pressed", st.kenh.has(k)); });
+    $$("[data-mau]", m).forEach((b) => b.onclick = () => { st.mau = b.dataset.mau; $$("[data-mau]", m).forEach((x) => x.classList.toggle("on", x === b)); $("#nd", m).value = MAU_TIN[st.mau].noiDung; st.nhom = MAU_TIN[st.mau].nhom; $("#nhom", m).value = st.nhom; draw(); });
+    $(".mic-btn", m).onclick = (e) => dictate(e.currentTarget, (t) => { const el = $("#nd", m); el.value = (el.value ? el.value + " " : "") + t; draw(); });
+    $("#aiTin", m).onclick = async (e) => { const b = e.currentTarget, old = b.textContent; b.textContent = "⏳ Đang viết…"; try { const r = await ai("soan_tin", $("#nd", m).value); $("#nd", m).value = r.replace(/\n\n— \(Chế độ thử[\s\S]*$/, ""); draw(); if (!aiConnected()) toast("Chế độ thử: AI thật sẽ viết lại khi kết nối máy chủ."); } catch (er) { toast("❌ " + er.message); } b.textContent = old; };
+    $("#copy", m).onclick = () => { const list = nguoiNhan(); const txt = list.map((x) => `${x.ten}${x.sdt ? " (" + x.sdt + ")" : ""}:\n${fillTin($("#nd", m).value, x)}`).join("\n\n"); navigator.clipboard?.writeText(txt); toast(`Đã chép ${list.length} tin. Dán vào Zalo để gửi.`); };
+    $("#send", m).onclick = async () => {
+      const list = nguoiNhan(); const nd = $("#nd", m).value.trim();
+      if (!list.length) return toast("Nhóm này chưa có người nhận.");
+      if (!st.kenh.size) return toast("Xin chọn ít nhất một kênh gửi.");
+      if (!nd) return toast("Xin nhập nội dung.");
+      if (!(await confirmBox(`Gửi tin “${MAU_TIN[st.mau].ten}” cho ${list.length} người qua ${[...st.kenh].map((k) => KENH[k].slice(3)).join(", ")}?`, "Gửi tin"))) return;
+      S.messages.unshift({ t: Date.now(), by: me().ten, mau: MAU_TIN[st.mau].ten, nhom: NHOM[st.nhom], kenh: [...st.kenh], noiDung: nd, n: list.length, nguoiNhan: list.map((x) => x.id) });
+      S.messages = S.messages.slice(0, 200);
+      list.forEach((x) => { x.lienLac = (x.lienLac || []).concat({ t: Date.now(), mau: MAU_TIN[st.mau].ten }).slice(-20); });
+      save(); log("Gửi tin hội viên", `${MAU_TIN[st.mau].ten} → ${list.length} người`);
+      toast(`Đã ghi nhận gửi ${list.length} tin (bản trình diễn — chưa gửi thật).`); render();
+    };
+    draw();
+  }
+
+  /* ================= 07 · Báo cáo & thống kê ================= */
+  function viewReports(m) {
+    const scope = scopeIds();
+    const dvs = S.donVi.filter((d) => !scope || scope.has(d.id));
+    const year = new Date().getFullYear();
+    const rs = { dv: "" };
+    m.innerHTML = `<div class="row no-print"><div><h1>Báo cáo & thống kê</h1><p class="lead">Số liệu hội viên và hội phí, lọc theo đơn vị. Rê chuột hoặc chạm vào thanh để xem số chi tiết.</p></div><div class="sp"></div><button class="btn gray" id="csv">⬇ Xuất Excel</button><button class="btn" id="print">🖨 In báo cáo</button></div>
+      <div class="filters no-print"><select class="inp" id="dv" style="max-width:360px" aria-label="Đơn vị"><option value="">Toàn Hội${scope ? " (trong phạm vi được giao)" : ""}</option>${dvs.map((d) => `<option value="${d.id}">${esc(d.ten)}</option>`).join("")}</select></div>
+      <div id="rp"></div>`;
+    const descOf = (root) => { const ids = new Set([root]); let g = true; while (g) { g = false; S.donVi.forEach((d) => { if (ids.has(d.cha) && !ids.has(d.id)) { ids.add(d.id); g = true; } }); } return ids; };
+    const inScope = (id) => (!scope || scope.has(id)) && (!rs.dv || descOf(rs.dv).has(id));
+    const inDv = (x) => inScope(x.donVi);
+    const rowsDv = () => dvs.filter((d) => inScope(d.id)).map((d) => {
+      const mm = S.members.filter((x) => x.donVi === d.id && x.trangThai === "hoat-dong");
+      const due = mm.reduce((s, x) => s + phaiThu(x).due, 0), paid = mm.filter((x) => x.hoiPhi === "da-dong").reduce((s, x) => s + phaiThu(x).due, 0);
+      return { d, n: mm.length, ct: mm.filter((x) => x.loai === "chinh-thuc").length, dd: mm.filter((x) => x.loai === "danh-du").length, lk: mm.filter((x) => x.loai === "lien-ket").length, due, paid };
+    });
+    const draw = () => {
+      const mem = S.members.filter(inDv), act = mem.filter((x) => x.trangThai === "hoat-dong");
+      const due = act.reduce((s, x) => s + phaiThu(x).due, 0), paid = act.filter((x) => x.hoiPhi === "da-dong").reduce((s, x) => s + phaiThu(x).due, 0);
+      const nCanDong = act.filter((x) => phaiThu(x).due > 0).length, nDaDong = act.filter((x) => x.hoiPhi === "da-dong" && phaiThu(x).due > 0).length;
+      const years = {}; mem.forEach((x) => { const y = (x.ketNap || "").slice(0, 4); if (y) years[y] = (years[y] || 0) + 1; });
+      const rd = rowsDv();
+      $("#rp", m).innerHTML = `<h2 class="print-only">Báo cáo hội viên & hội phí — ${esc(rs.dv ? donViName(rs.dv) : "Toàn Hội")} — ${new Date().toLocaleDateString("vi-VN")}</h2>
+        <div class="grid g3">
+          ${stat("👥", "Hội viên đang hoạt động", act.length)}
+          ${stat("🆕", "Kết nạp năm " + year, mem.filter((x) => (x.ketNap || "").startsWith(String(year))).length)}
+          ${stat("⏳", "Hồ sơ chờ duyệt", mem.filter((x) => x.trangThai === "cho-duyet").length)}
+          ${stat("📈", "Tỷ lệ đã đóng hội phí", nCanDong ? Math.round((nDaDong / nCanDong) * 100) + "%" : "—")}
+          ${stat("✅", "Hội phí đã thu", vnd(paid))}
+          ${stat("🧾", "Hội phí còn phải thu", vnd(due - paid))}
+        </div>
+        <div class="grid g2" style="margin-top:16px">
+          <div class="card"><h3 class="ch-t">Hội viên theo loại</h3><p class="ch-s">Đang hoạt động · đơn vị: người</p>${hbars(Object.entries(SEED.loaiHoiVien).map(([k, l]) => ({ label: l, value: act.filter((x) => x.loai === k).length })))}</div>
+          <div class="card"><h3 class="ch-t">Kết nạp theo năm</h3><p class="ch-s">Số hội viên kết nạp mỗi năm · đơn vị: người</p>${hbars(Object.keys(years).sort().map((y) => ({ label: "Năm " + y, value: years[y] })))}</div>
+          <div class="card"><h3 class="ch-t">Hội viên theo đơn vị</h3><p class="ch-s">Đang hoạt động · đơn vị: người</p>${hbars(rd.filter((r) => r.n).sort((a, b) => b.n - a.n).map((r) => ({ label: r.d.ten, value: r.n })))}</div>
+          <div class="card"><h3 class="ch-t">Thu hội phí theo đơn vị</h3><p class="ch-s">Năm ${S.feePolicy.nam} · theo chính sách hội phí hiện hành</p>${stackBars(rd.filter((r) => r.due).map((r) => ({ label: r.d.ten, a: r.paid, b: r.due - r.paid })))}</div>
+        </div>
+        <div class="sec-title"><h2>Bảng số liệu theo đơn vị</h2></div>
+        <div class="tbl-wrap"><table class="tbl" id="rpTbl"><thead><tr><th>Đơn vị</th><th>Loại</th><th>Hội viên</th><th>Chính thức</th><th>Danh dự</th><th>Liên kết</th><th>Phải thu</th><th>Đã thu</th><th>Còn lại</th></tr></thead><tbody>
+          ${rd.map((r) => `<tr><td><b>${esc(r.d.ten)}</b></td><td>${esc(r.d.loai)}</td><td>${r.n}</td><td>${r.ct}</td><td>${r.dd}</td><td>${r.lk}</td><td>${vnd(r.due)}</td><td>${vnd(r.paid)}</td><td>${vnd(r.due - r.paid)}</td></tr>`).join("")}
+          <tr class="tot"><td><b>Tổng cộng</b></td><td></td><td><b>${rd.reduce((s, r) => s + r.n, 0)}</b></td><td>${rd.reduce((s, r) => s + r.ct, 0)}</td><td>${rd.reduce((s, r) => s + r.dd, 0)}</td><td>${rd.reduce((s, r) => s + r.lk, 0)}</td><td><b>${vnd(rd.reduce((s, r) => s + r.due, 0))}</b></td><td><b>${vnd(rd.reduce((s, r) => s + r.paid, 0))}</b></td><td><b>${vnd(rd.reduce((s, r) => s + r.due - r.paid, 0))}</b></td></tr>
+        </tbody></table></div>`;
+      return rd;
+    };
+    $("#dv", m).onchange = (e) => { rs.dv = e.target.value; draw(); };
+    $("#print", m).onclick = () => { log("In báo cáo", rs.dv ? donViName(rs.dv) : "Toàn Hội"); window.print(); };
+    $("#csv", m).onclick = () => {
+      const rd = rowsDv(); const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [["Đơn vị", "Loại", "Hội viên", "Chính thức", "Danh dự", "Liên kết", "Phải thu", "Đã thu", "Còn lại"].map(q).join(","), ...rd.map((r) => [r.d.ten, r.d.loai, r.n, r.ct, r.dd, r.lk, r.due, r.paid, r.due - r.paid].map(q).join(","))];
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" })); a.download = "bao-cao-vache-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click(); log("Xuất báo cáo", rd.length + " đơn vị");
+    };
+    draw();
+  }
+
+
+  /* ================= Nhắc hội phí ngay trên danh sách hội viên ================= */
+  const telDigits = (s) => String(s || "").replace(/\D/g, "");
+  const mauNhacPhi = () => S.settings.mauNhacPhi || MAU_TIN["hoi-phi"].noiDung;
+  const tinNhacPhi = (x) => fillTin(mauNhacPhi(), x);
+  const daNhac = (x) => (x.lienLac || []).filter((l) => l.mau === "Nhắc hội phí").slice(-1)[0];
+  function ghiNhanNhac(list, kenh, tuDong) {
+    list.forEach((x) => { x.lienLac = (x.lienLac || []).concat({ t: Date.now(), mau: "Nhắc hội phí", kenh }).slice(-20); });
+    if (tuDong) S.messages.unshift({ t: Date.now(), by: me().ten, mau: "Nhắc hội phí", nhom: "Chọn trên danh sách hội viên", kenh: tuDong, noiDung: mauNhacPhi(), n: list.length, nguoiNhan: list.map((x) => x.id) });
+    save(); log("Nhắc hội phí", `${list.length} người · ${Array.isArray(kenh) ? kenh.join(", ") : kenh}`);
+  }
+  /* Ba nút liên lạc cho một hội viên: mở Zalo / tin nhắn / email trên chính máy của người dùng. */
+  function nutNhac(x) {
+    const t = telDigits(x.sdt), body = encodeURIComponent(tinNhacPhi(x));
+    const sub = encodeURIComponent("Nhắc hội phí năm " + S.feePolicy.nam + " — Hội GDCSSKCĐ Việt Nam");
+    const last = daNhac(x);
+    const a = (ok, cls, href, label, kenh, why) => ok
+      ? `<a class="cbtn ${cls}" href="${href}" ${cls === "zalo" ? 'target="_blank" rel="noopener"' : ""} data-nhac="${esc(x.id)}" data-kenh="${kenh}" title="${label} cho ${esc(x.ten)}">${label}</a>`
+      : `<span class="cbtn off" title="${why}">${label}</span>`;
+    return `<div class="cbtns">${a(t, "zalo", "https://zalo.me/" + t, "💬 Zalo", "Zalo", "Chưa có số điện thoại")}${a(t, "sms", "sms:" + t + "?&body=" + body, "📱 Tin nhắn", "Tin nhắn", "Chưa có số điện thoại")}${a(x.email, "mail", "mailto:" + encodeURIComponent(x.email || "") + "?subject=" + sub + "&body=" + body, "✉️ Email", "Email", "Chưa có email")}</div>${last ? `<div class="nhac-ok">✔ Đã nhắc ${new Date(last.t).toLocaleDateString("vi-VN")}</div>` : ""}`;
+  }
+  function ganNutNhac(root) {
+    $$("[data-nhac]", root).forEach((b) => b.addEventListener("click", () => {
+      const x = S.members.find((y) => y.id === b.dataset.nhac); if (!x) return;
+      if (b.dataset.kenh === "Zalo") { navigator.clipboard?.writeText(tinNhacPhi(x)); toast("Đã chép sẵn tin nhắn. Khi Zalo mở ra: bấm giữ ô chat → Dán → Gửi."); }
+      ghiNhanNhac([x], b.dataset.kenh);
+      setTimeout(render, 400);
+    }));
+  }
+  /* Hộp gửi nhắc phí cho nhiều hội viên đã tick. */
+  function nhacHangLoat(chon) {
+    const list = chon.filter((x) => x.hoiPhi === "chua-dong");
+    const boQua = chon.length - list.length;
+    const kenh = new Set(["Zalo", "Tin nhắn"]);
+    modal(`<h2>🔔 Nhắc đóng hội phí — ${list.length} hội viên</h2>
+      ${boQua ? `<div class="notice y">ℹ️ <div>Bỏ qua <b>${boQua}</b> người đã đóng hoặc được miễn hội phí.</div></div>` : ""}
+      <label class="f" for="mau">Tin nhắn soạn sẵn <small>— có thể sửa; {ten}, {sotien}, {nam}, {han} tự điền cho từng người</small></label>
+      <textarea class="inp" id="mau" style="min-height:150px">${esc(mauNhacPhi())}</textarea>
+      <div class="row" style="margin-top:8px"><button class="btn gray sm" id="luuMau">💾 Lưu làm tin mặc định</button><button class="btn gray sm" id="mauGoc">↺ Dùng lại tin gốc</button></div>
+      <h3 style="margin:18px 0 8px">Cách 1 · Hệ thống tự gửi cho tất cả</h3>
+      <div class="row">${["Zalo", "Tin nhắn", "Email"].map((k) => `<button class="chip ${kenh.has(k) ? "on" : ""}" data-k="${k}" aria-pressed="${kenh.has(k)}">${{ Zalo: "💬 Zalo", "Tin nhắn": "📱 Tin nhắn", Email: "✉️ Email" }[k]}</button>`).join("")}</div>
+      <button class="btn block" id="guiTuDong" style="margin-top:10px">📤 Gửi tự động cho ${list.length} người</button>
+      <p class="lead" style="font-size:.8em;margin:6px 0 0">Bản trình diễn: ghi nhận vào lịch sử, chưa gửi thật. Bản chính thức gửi qua Zalo OA, tổng đài tin nhắn và email của Hội.</p>
+      <h3 style="margin:18px 0 8px">Cách 2 · Tự gửi từng người bằng điện thoại của mình</h3>
+      <div id="ds"></div>
+      <div class="row end" style="margin-top:14px"><button class="btn gray" id="chepHet">📋 Chép tất cả tin</button><button class="btn gray" data-close>Đóng</button></div>`, (bg, close) => {
+      const ve = () => { $("#ds", bg).innerHTML = list.map((x) => `<div class="card nhac-row"><div class="row" style="align-items:flex-start"><div style="flex:1;min-width:200px"><b>${esc(x.ten)}</b> <span class="lead" style="font-size:.85em">${esc(x.sdt || "chưa có SĐT")} · ${vnd(phaiThu(x).due)}</span><p class="nhac-tin">${esc(tinNhacPhi(x))}</p></div>${nutNhac(x)}</div></div>`).join("") || "<p>Không có ai cần nhắc.</p>"; ganNutNhac(bg); };
+      $("#mau", bg).addEventListener("input", () => { S.settings.mauNhacPhi = $("#mau", bg).value; ve(); });
+      $("#luuMau", bg).onclick = () => { S.settings.mauNhacPhi = $("#mau", bg).value; save(); log("Sửa tin nhắc hội phí mặc định"); toast("Đã lưu tin mặc định."); };
+      $("#mauGoc", bg).onclick = () => { delete S.settings.mauNhacPhi; save(); $("#mau", bg).value = mauNhacPhi(); ve(); };
+      $$("[data-k]", bg).forEach((b) => b.onclick = () => { const k = b.dataset.k; kenh.has(k) ? kenh.delete(k) : kenh.add(k); b.classList.toggle("on", kenh.has(k)); b.setAttribute("aria-pressed", kenh.has(k)); });
+      $("#guiTuDong", bg).onclick = async () => {
+        if (!list.length) return toast("Không có ai cần nhắc.");
+        if (!kenh.size) return toast("Xin chọn ít nhất một kênh.");
+        if (!(await confirmBox(`Gửi tin nhắc hội phí cho ${list.length} hội viên qua ${[...kenh].join(", ")}?`, "Gửi"))) return;
+        ghiNhanNhac(list, [...kenh], [...kenh].map((k) => ({ Zalo: "zalo", "Tin nhắn": "sms", Email: "email" }[k])));
+        close(); chonHV.clear(); toast(`Đã ghi nhận nhắc phí ${list.length} người (bản trình diễn — chưa gửi thật).`); render();
+      };
+      $("#chepHet", bg).onclick = () => { navigator.clipboard?.writeText(list.map((x) => `${x.ten}${x.sdt ? " (" + x.sdt + ")" : ""}:\n${tinNhacPhi(x)}`).join("\n\n")); toast(`Đã chép ${list.length} tin.`); };
+      ve();
+    });
+  }
+  const chonHV = new Set();
   /* ================= Điều hướng ================= */
-  const ROUTES = { "tong-quan": [viewHome], "bai-viet": [viewPosts, "post.create"], soan: [viewEditor, "post.create"], duyet: [viewApprove, "post.approve"], "hoi-vien": [viewMembers, "member.view"], "doanh-nghiep": [viewBiz, "member.view"], "to-chuc": [viewOrg, "member.view"], "phan-quyen": [viewRoles, "user.manage"], "nhat-ky": [viewLog, "log.view"], "cai-dat": [viewSettings] };
+  const ROUTES = { "tong-quan": [viewHome], "bai-viet": [viewPosts, "post.create"], soan: [viewEditor, "post.create"], duyet: [viewApprove, "post.approve"], "hoi-vien": [viewMembers, "member.view"], "doanh-nghiep": [viewBiz, "member.view"], "to-chuc": [viewOrg, "member.view"], "hoi-phi": [viewFees, "member.fee"], "lien-lac": [viewContact, "member.message"], "bao-cao": [viewReports, "report.view"], "phan-quyen": [viewRoles, "user.manage"], "nhat-ky": [viewLog, "log.view"], "cai-dat": [viewSettings] };
   function render() {
     document.documentElement.dataset.size = S.settings.size || "";
     if (!me()) return viewLogin();
@@ -744,6 +1036,7 @@
     const m = $("#main");
     if (r[1] && !can(r[1])) m.innerHTML = `<div class="notice r">🔒 <div>Tài khoản này chưa được cấp quyền vào mục này. Xin liên hệ Quản trị hệ thống.</div></div>`;
     else r[0](m, route === "soan" ? arg : new URLSearchParams(qs || ""));
+    document.title = (($("h1", m) || {}).textContent || "Quản trị") + " | VACHE";
     $("#logout").onclick = () => { log("Đăng xuất"); S.session = null; save(); location.hash = ""; render(); };
     $("#helpFab").onclick = openAssistant;
     $("#menuBtn").onclick = () => $("#side").classList.toggle("open");
