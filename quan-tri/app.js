@@ -691,6 +691,9 @@
         <label class="f">Địa chỉ máy chủ AI</label><input class="inp" id="ep" value="${esc(S.settings.aiEndpoint)}" placeholder="https://vache-ai.<tài-khoản>.workers.dev">
         <label class="f">Mã truy cập trang quản trị</label><input class="inp" id="tk" type="password" value="${esc(S.settings.aiToken)}">
         <div class="row" style="margin-top:12px"><button class="btn" id="saveAI">💾 Lưu</button><button class="btn gray" id="testAI">🔌 Thử kết nối</button><span id="aiRes"></span></div></div>
+        <div class="card" style="margin-top:16px"><h2 style="margin-top:0">🗂 Dữ liệu trình diễn từ vache.vn</h2>
+        <div class="notice y">ℹ️ <div>Nạp dữ liệu hội viên thật từ hệ thống vache.vn <b>đã ẩn danh</b> (che số điện thoại, CCCD; đổi tên thật thành tên mẫu) để trình diễn ở quy mô thật. Dữ liệu thật đầy đủ lưu ở kho riêng tư, không nằm trên trang công khai.</div></div>
+        <div class="row"><button class="btn" id="napVache">⬇ Nạp 4.442 hội viên + 597 tổ chức (ẩn danh)</button><span id="napRes" class="lead"></span></div></div>
         <div class="card" style="margin-top:16px"><h2 style="margin-top:0">💾 Sao lưu dữ liệu</h2><p class="lead">Bản trình diễn lưu dữ liệu trong trình duyệt này. Hãy tải bản sao lưu định kỳ.</p>
         <div class="row"><button class="btn gray" id="bk">⬇ Tải bản sao lưu</button><button class="btn gray" id="rs">⬆ Khôi phục từ bản sao lưu</button><button class="btn gray" id="reset" style="color:var(--danger)">↺ Đặt lại dữ liệu mẫu</button></div></div>` : ""}`;
     $$("[data-size]", m).forEach((b) => b.onclick = () => { S.settings.size = b.dataset.size; document.documentElement.dataset.size = S.settings.size; save(); render(); });
@@ -701,6 +704,43 @@
     $("#bk", m).onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...S, session: null }, null, 1)], { type: "application/json" })); a.download = "vache-quan-tri-saoluu-" + new Date().toISOString().slice(0, 10) + ".json"; a.click(); log("Tải bản sao lưu"); };
     $("#rs", m).onclick = () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".json"; i.onchange = async () => { try { const d = JSON.parse(await i.files[0].text()); if (!d.members || !d.users) throw 0; const sess = S.session; S = d; S.session = sess; save(); log("Khôi phục dữ liệu"); toast("Đã khôi phục."); render(); } catch (e) { toast("Tệp không hợp lệ."); } }; i.click(); };
     $("#reset", m).onclick = async () => { if (await confirmBox("Xóa toàn bộ dữ liệu trong trình duyệt và nạp lại dữ liệu mẫu?", "Đặt lại")) { const sess = S.session; S = freshState(); S.session = sess; save(); render(); } };
+    $("#napVache", m).onclick = () => napDuLieuVache($("#napRes", m));
+  }
+  /* Nạp dữ liệu hội viên ẩn danh từ vache.vn vào trang quản trị (trình diễn quy mô thật). */
+  async function napDuLieuVache(resEl) {
+    const say = (t) => { if (resEl) resEl.textContent = t; };
+    if (!(await confirmBox("Nạp 4.442 hội viên + 597 tổ chức (bản ẩn danh) từ vache.vn? Dữ liệu hội viên hiện có trong bản trình diễn sẽ được thay thế.", "Nạp dữ liệu"))) return;
+    say("⏳ Đang tải…");
+    try {
+      const [pers, orgs] = await Promise.all([
+        fetch("demo-data/hoi-vien-ca-nhan-an-danh.json").then((r) => r.json()),
+        fetch("demo-data/hoi-vien-to-chuc-an-danh.json").then((r) => r.json())
+      ]);
+      const units = S.donVi.map((d) => d.id);
+      const yr = (b) => { const m = String(b || "").match(/(\d{4})/); return m ? +m[1] : ""; };
+      const mem = [];
+      pers.forEach((r, i) => mem.push({
+        id: r.code || "CN" + (i + 1), ten: r.name, chuThe: "ca-nhan",
+        loai: r.member_type === "Danh dự" ? "danh-du" : "chinh-thuc", chucDanh: "",
+        donVi: units[i % units.length], tinh: r.city || "", sdt: r.phone || "", email: r.email || "",
+        namSinh: yr(r.birthday), ketNap: (r.admission_date || "").slice(0, 10),
+        hoiPhi: r.fee === "Đã đóng phí" ? "da-dong" : "chua-dong",
+        trangThai: r.status === "Chờ duyệt" ? "cho-duyet" : r.status === "Hủy" ? "tam-dung" : "hoat-dong"
+      }));
+      orgs.forEach((r, i) => mem.push({
+        id: r.code || "TC" + (i + 1), ten: r.name, chuThe: "to-chuc", loai: "lien-ket", chucDanh: "",
+        donVi: units[i % units.length], tinh: r.city || "", sdt: r.phone || "", email: r.email || "",
+        namSinh: "", ketNap: (r.admission_date || "").slice(0, 10),
+        hoiPhi: r.fee === "Đã đóng phí" ? "da-dong" : "chua-dong",
+        trangThai: r.status === "Chờ duyệt" ? "cho-duyet" : r.status === "Hủy" ? "tam-dung" : "hoat-dong"
+      }));
+      S.members = mem; chonHV.clear();
+      try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("Dữ liệu lớn, trình duyệt không lưu được qua phiên — vẫn dùng được trong phiên này."); }
+      log("Nạp dữ liệu ẩn danh từ vache.vn", mem.length + " hội viên");
+      say("✅ Đã nạp " + mem.length + " hội viên.");
+      toast("Đã nạp " + mem.length + " hội viên (ẩn danh). Mở mục Hội viên hoặc Báo cáo để xem.");
+      setTimeout(() => { location.hash = "#/bao-cao"; }, 700);
+    } catch (e) { say("❌ Không tải được dữ liệu demo."); toast("Lỗi: " + e.message); }
   }
 
   /* ================= Trợ lý hỏi đáp ================= */
