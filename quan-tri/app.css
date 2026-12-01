@@ -200,7 +200,7 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:var(
 .tbl tr.tot td{background:var(--surface-2)}
 .stat .v{overflow-wrap:anywhere}
 .msg-bubble{background:#e8f3ff;border-radius:14px 14px 14px 4px;padding:10px 14px;margin:0 0 10px;font-size:.88em}
-.msg-bubble p{margin:4px 0 0}
+.msg-bubble p{margin:4px 0 0;white-space:pre-line}
 .big-check{width:26px;height:26px;accent-color:var(--brand)}
 .print-only{display:none}
 @media print{
@@ -211,6 +211,22 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:var(
   .card{box-shadow:none;break-inside:avoid}
   body{background:#fff;--fs:14px}
 }
+
+
+/* ---------- Nhắc hội phí trên danh sách ---------- */
+.cbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cbtn{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:4px 10px;border-radius:10px;font-size:.78em;font-weight:700;text-decoration:none;border:2px solid;white-space:nowrap;cursor:pointer}
+.cbtn.zalo{color:#0068ff;border-color:#b9d4ff;background:#eef5ff}
+.cbtn.sms{color:var(--ok);border-color:#bfe5cd;background:var(--ok-tint)}
+.cbtn.mail{color:var(--info);border-color:#c5d3e0;background:var(--info-tint)}
+.cbtn:hover{filter:brightness(.95)}
+.cbtn.off{color:#9ca3af;border-color:var(--line);background:#f8fafc;cursor:not-allowed}
+.nhac-ok{font-size:.74em;color:var(--ok);font-weight:700;margin-top:4px}
+.bulk-bar{position:sticky;top:76px;z-index:10;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 12px;box-shadow:var(--shadow)}
+.bulk-bar.on{border-color:var(--accent);background:var(--accent-tint)}
+.tbl tr.sel td{background:#fffbe6}
+.nhac-row{padding:12px 14px;margin:8px 0}
+.nhac-tin{white-space:pre-line;font-size:.84em;margin:6px 0 0;color:var(--muted)}
 
 @media (max-width:1100px){.editor-wrap{grid-template-columns:1fr}.ai-panel{position:static}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:860px){

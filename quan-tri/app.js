@@ -518,20 +518,31 @@
         ${sel("tt", "Trạng thái", Object.fromEntries(Object.entries(TT).map(([k, v]) => [k, v[0]])))}
         <button class="btn gray sm" id="clr">Xóa lọc</button>
       </div>
+      ${can("member.message") ? `<div class="bulk-bar" id="bulk"><span id="bulkN"></span><button class="btn gray sm" id="chonNo">☑ Chọn tất cả người chưa đóng phí</button><button class="btn gray sm" id="boChon">Bỏ chọn</button><div class="sp"></div><button class="btn yellow" id="nhacChon">🔔 Gửi nhắc phí cho người đã chọn</button></div>` : ""}
       <div id="tbl"></div>`;
     const draw = () => {
       const qq = fstate.q.toLowerCase();
       const rows = all.filter((x) => (!qq || (x.ten + x.id + x.sdt).toLowerCase().includes(qq)) && (!fstate.loai || x.loai === fstate.loai) && (!fstate.chuc || x.chucDanh === fstate.chuc) && (!fstate.dv || x.donVi === fstate.dv) && (!fstate.hp || x.hoiPhi === fstate.hp) && (!fstate.tt || x.trangThai === fstate.tt));
-      $("#tbl", m).innerHTML = rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Mã</th><th>Họ tên / Tổ chức</th><th>Loại hội viên</th><th>Chức danh</th><th>Đơn vị</th><th>Hội phí</th><th>Trạng thái</th><th></th></tr></thead><tbody>
-        ${rows.map((x) => `<tr><td>${esc(x.id)}</td><td><b>${esc(x.ten)}</b><div class="lead" style="margin:0;font-size:.8em">${x.chuThe === "to-chuc" ? "🏢 Tổ chức" : "👤 Cá nhân"}${x.sdt ? " · " + esc(x.sdt) : ""}</div></td><td>${esc(SEED.loaiHoiVien[x.loai])}</td><td>${esc(x.chucDanh ? SEED.chucDanh[x.chucDanh] : "—")}</td><td>${esc(donViName(x.donVi))}</td><td><span class="tag ${HP[x.hoiPhi][1]}">${HP[x.hoiPhi][0]}</span><div class="lead" style="margin:2px 0 0;font-size:.78em">${vnd(phaiThu(x).due)}</div></td><td><span class="tag ${TT[x.trangThai][1]}">${TT[x.trangThai][0]}</span></td>
+      $("#tbl", m).innerHTML = rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr>${can("member.message") ? `<th style="width:44px"><input type="checkbox" class="big-check" id="chonHet" aria-label="Chọn tất cả hội viên đang hiển thị"></th>` : ""}<th>Mã</th><th>Họ tên / Tổ chức</th><th>Loại hội viên</th><th>Chức danh</th><th>Đơn vị</th><th>Hội phí</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+        ${rows.map((x) => `<tr class="${chonHV.has(x.id) ? "sel" : ""}">${can("member.message") ? `<td><input type="checkbox" class="big-check" data-chon="${esc(x.id)}" ${chonHV.has(x.id) ? "checked" : ""} aria-label="Chọn ${esc(x.ten)}"></td>` : ""}<td>${esc(x.id)}</td><td><b>${esc(x.ten)}</b><div class="lead" style="margin:0;font-size:.8em">${x.chuThe === "to-chuc" ? "🏢 Tổ chức" : "👤 Cá nhân"}${x.sdt ? " · " + esc(x.sdt) : ""}</div></td><td>${esc(SEED.loaiHoiVien[x.loai])}</td><td>${esc(x.chucDanh ? SEED.chucDanh[x.chucDanh] : "—")}</td><td>${esc(donViName(x.donVi))}</td><td><span class="tag ${HP[x.hoiPhi][1]}">${HP[x.hoiPhi][0]}</span><div class="lead" style="margin:2px 0 0;font-size:.78em">${vnd(phaiThu(x).due)}</div>${x.hoiPhi === "chua-dong" && x.trangThai === "hoat-dong" && can("member.message") ? nutNhac(x) : ""}</td><td><span class="tag ${TT[x.trangThai][1]}">${TT[x.trangThai][0]}</span></td>
         <td style="white-space:nowrap">${x.trangThai === "cho-duyet" && can("member.approve") ? `<button class="btn sm green" data-appr="${x.id}">✔ Duyệt</button> ` : ""}${can("member.edit") ? `<button class="btn sm ghost" data-edit="${x.id}">Sửa</button>` : ""}</td></tr>`).join("")}
         </tbody></table></div><p class="lead">${rows.length} hội viên.</p>` : `<div class="card"><p>Không có hội viên nào khớp bộ lọc.</p></div>`;
       $$("[data-edit]", m).forEach((b) => b.onclick = () => memberForm(S.members.find((x) => x.id === b.dataset.edit)));
+      ganNutNhac(m);
+      const capNhat = () => { const n = chonHV.size; const bar = $("#bulk", m); if (!bar) return; bar.classList.toggle("on", n > 0); $("#bulkN", m).innerHTML = n ? `Đã chọn <b>${n}</b> hội viên` : "Tick ô bên trái để chọn nhiều hội viên"; const h = $("#chonHet", m); if (h) h.checked = rows.length > 0 && rows.every((x) => chonHV.has(x.id)); };
+      $$("[data-chon]", m).forEach((c) => c.onchange = () => { c.checked ? chonHV.add(c.dataset.chon) : chonHV.delete(c.dataset.chon); c.closest("tr").classList.toggle("sel", c.checked); capNhat(); });
+      const h = $("#chonHet", m); if (h) h.onchange = () => { rows.forEach((x) => h.checked ? chonHV.add(x.id) : chonHV.delete(x.id)); draw(); };
+      capNhat();
       $$("[data-appr]", m).forEach((b) => b.onclick = () => { const x = S.members.find((y) => y.id === b.dataset.appr); x.trangThai = "hoat-dong"; save(); log("Duyệt kết nạp hội viên", x.ten); toast("Đã duyệt kết nạp " + x.ten); render(); });
     };
     $("#q", m).oninput = (e) => { fstate.q = e.target.value; draw(); };
     ["loai", "chuc", "dv", "hp", "tt"].forEach((k) => $("#" + k, m).onchange = (e) => { fstate[k] = e.target.value; draw(); });
     $("#clr", m).onclick = () => { Object.keys(fstate).forEach((k) => fstate[k] = ""); render(); };
+    if ($("#bulk", m)) {
+      $("#chonNo", m).onclick = () => { all.filter((x) => x.hoiPhi === "chua-dong" && x.trangThai === "hoat-dong").forEach((x) => chonHV.add(x.id)); draw(); };
+      $("#boChon", m).onclick = () => { chonHV.clear(); draw(); };
+      $("#nhacChon", m).onclick = () => { const chon = S.members.filter((x) => chonHV.has(x.id)); if (!chon.length) return toast("Xin tick chọn ít nhất một hội viên."); nhacHangLoat(chon); };
+    }
     const add = $("#add", m); if (add) add.onclick = () => memberForm(null);
     $("#csv", m).onclick = () => exportCSV(all);
     const imp = $("#imp", m); if (imp) imp.onclick = importCSV;
@@ -799,7 +810,7 @@
 
   /* ================= 05 · Liên lạc & nhắc phí ================= */
   const MAU_TIN = {
-    "hoi-phi": { ten: "Nhắc hội phí", nhom: "chua-dong", noiDung: "Kính gửi {ten}, Văn phòng TW Hội GDCSSKCĐ Việt Nam trân trọng nhắc hội phí năm {nam} là {sotien}, hạn đóng {han}. Hội viên có thể đóng tại chi hội hoặc chuyển khoản theo hướng dẫn trên trang suckhoecongdong.net.vn. Trân trọng cảm ơn!" },
+    "hoi-phi": { ten: "Nhắc hội phí", nhom: "chua-dong", noiDung: "Kính gửi {ten},\nHội Giáo dục Chăm sóc Sức khỏe Cộng đồng Việt Nam trân trọng cảm ơn Quý hội viên đã luôn đồng hành cùng Hội.\nVăn phòng TW Hội xin kính nhắc: hội phí năm {nam} của Quý hội viên là {sotien}, hạn đóng trước ngày {han}.\nQuý hội viên có thể đóng tại Chi hội hoặc chuyển khoản theo hướng dẫn tại suckhoecongdong.net.vn. Nếu đã đóng, xin Quý hội viên bỏ qua tin này.\nMọi thắc mắc xin liên hệ Văn phòng TW Hội: 0868 871 676.\nTrân trọng!" },
     "moi-hop": { ten: "Mời họp", nhom: "tat-ca", noiDung: "Kính gửi {ten}, Hội trân trọng kính mời Quý hội viên tham dự cuộc họp vào lúc … giờ, ngày …, tại … Rất mong được đón tiếp." },
     "thong-bao": { ten: "Thông báo chung", nhom: "tat-ca", noiDung: "Kính gửi {ten}, Văn phòng TW Hội xin thông báo: …" },
     "chuc-mung": { ten: "Chúc mừng ngày lễ", nhom: "tat-ca", noiDung: "Kính gửi {ten}, nhân dịp …, Hội GDCSSKCĐ Việt Nam kính chúc Quý hội viên và gia đình dồi dào sức khỏe, an khang, hạnh phúc." }
@@ -919,6 +930,69 @@
     draw();
   }
 
+
+  /* ================= Nhắc hội phí ngay trên danh sách hội viên ================= */
+  const telDigits = (s) => String(s || "").replace(/\D/g, "");
+  const mauNhacPhi = () => S.settings.mauNhacPhi || MAU_TIN["hoi-phi"].noiDung;
+  const tinNhacPhi = (x) => fillTin(mauNhacPhi(), x);
+  const daNhac = (x) => (x.lienLac || []).filter((l) => l.mau === "Nhắc hội phí").slice(-1)[0];
+  function ghiNhanNhac(list, kenh, tuDong) {
+    list.forEach((x) => { x.lienLac = (x.lienLac || []).concat({ t: Date.now(), mau: "Nhắc hội phí", kenh }).slice(-20); });
+    if (tuDong) S.messages.unshift({ t: Date.now(), by: me().ten, mau: "Nhắc hội phí", nhom: "Chọn trên danh sách hội viên", kenh: tuDong, noiDung: mauNhacPhi(), n: list.length, nguoiNhan: list.map((x) => x.id) });
+    save(); log("Nhắc hội phí", `${list.length} người · ${Array.isArray(kenh) ? kenh.join(", ") : kenh}`);
+  }
+  /* Ba nút liên lạc cho một hội viên: mở Zalo / tin nhắn / email trên chính máy của người dùng. */
+  function nutNhac(x) {
+    const t = telDigits(x.sdt), body = encodeURIComponent(tinNhacPhi(x));
+    const sub = encodeURIComponent("Nhắc hội phí năm " + S.feePolicy.nam + " — Hội GDCSSKCĐ Việt Nam");
+    const last = daNhac(x);
+    const a = (ok, cls, href, label, kenh, why) => ok
+      ? `<a class="cbtn ${cls}" href="${href}" ${cls === "zalo" ? 'target="_blank" rel="noopener"' : ""} data-nhac="${esc(x.id)}" data-kenh="${kenh}" title="${label} cho ${esc(x.ten)}">${label}</a>`
+      : `<span class="cbtn off" title="${why}">${label}</span>`;
+    return `<div class="cbtns">${a(t, "zalo", "https://zalo.me/" + t, "💬 Zalo", "Zalo", "Chưa có số điện thoại")}${a(t, "sms", "sms:" + t + "?&body=" + body, "📱 Tin nhắn", "Tin nhắn", "Chưa có số điện thoại")}${a(x.email, "mail", "mailto:" + encodeURIComponent(x.email || "") + "?subject=" + sub + "&body=" + body, "✉️ Email", "Email", "Chưa có email")}</div>${last ? `<div class="nhac-ok">✔ Đã nhắc ${new Date(last.t).toLocaleDateString("vi-VN")}</div>` : ""}`;
+  }
+  function ganNutNhac(root) {
+    $$("[data-nhac]", root).forEach((b) => b.addEventListener("click", () => {
+      const x = S.members.find((y) => y.id === b.dataset.nhac); if (!x) return;
+      if (b.dataset.kenh === "Zalo") { navigator.clipboard?.writeText(tinNhacPhi(x)); toast("Đã chép sẵn tin nhắn. Khi Zalo mở ra: bấm giữ ô chat → Dán → Gửi."); }
+      ghiNhanNhac([x], b.dataset.kenh);
+      setTimeout(render, 400);
+    }));
+  }
+  /* Hộp gửi nhắc phí cho nhiều hội viên đã tick. */
+  function nhacHangLoat(chon) {
+    const list = chon.filter((x) => x.hoiPhi === "chua-dong");
+    const boQua = chon.length - list.length;
+    const kenh = new Set(["Zalo", "Tin nhắn"]);
+    modal(`<h2>🔔 Nhắc đóng hội phí — ${list.length} hội viên</h2>
+      ${boQua ? `<div class="notice y">ℹ️ <div>Bỏ qua <b>${boQua}</b> người đã đóng hoặc được miễn hội phí.</div></div>` : ""}
+      <label class="f" for="mau">Tin nhắn soạn sẵn <small>— có thể sửa; {ten}, {sotien}, {nam}, {han} tự điền cho từng người</small></label>
+      <textarea class="inp" id="mau" style="min-height:150px">${esc(mauNhacPhi())}</textarea>
+      <div class="row" style="margin-top:8px"><button class="btn gray sm" id="luuMau">💾 Lưu làm tin mặc định</button><button class="btn gray sm" id="mauGoc">↺ Dùng lại tin gốc</button></div>
+      <h3 style="margin:18px 0 8px">Cách 1 · Hệ thống tự gửi cho tất cả</h3>
+      <div class="row">${["Zalo", "Tin nhắn", "Email"].map((k) => `<button class="chip ${kenh.has(k) ? "on" : ""}" data-k="${k}" aria-pressed="${kenh.has(k)}">${{ Zalo: "💬 Zalo", "Tin nhắn": "📱 Tin nhắn", Email: "✉️ Email" }[k]}</button>`).join("")}</div>
+      <button class="btn block" id="guiTuDong" style="margin-top:10px">📤 Gửi tự động cho ${list.length} người</button>
+      <p class="lead" style="font-size:.8em;margin:6px 0 0">Bản trình diễn: ghi nhận vào lịch sử, chưa gửi thật. Bản chính thức gửi qua Zalo OA, tổng đài tin nhắn và email của Hội.</p>
+      <h3 style="margin:18px 0 8px">Cách 2 · Tự gửi từng người bằng điện thoại của mình</h3>
+      <div id="ds"></div>
+      <div class="row end" style="margin-top:14px"><button class="btn gray" id="chepHet">📋 Chép tất cả tin</button><button class="btn gray" data-close>Đóng</button></div>`, (bg, close) => {
+      const ve = () => { $("#ds", bg).innerHTML = list.map((x) => `<div class="card nhac-row"><div class="row" style="align-items:flex-start"><div style="flex:1;min-width:200px"><b>${esc(x.ten)}</b> <span class="lead" style="font-size:.85em">${esc(x.sdt || "chưa có SĐT")} · ${vnd(phaiThu(x).due)}</span><p class="nhac-tin">${esc(tinNhacPhi(x))}</p></div>${nutNhac(x)}</div></div>`).join("") || "<p>Không có ai cần nhắc.</p>"; ganNutNhac(bg); };
+      $("#mau", bg).addEventListener("input", () => { S.settings.mauNhacPhi = $("#mau", bg).value; ve(); });
+      $("#luuMau", bg).onclick = () => { S.settings.mauNhacPhi = $("#mau", bg).value; save(); log("Sửa tin nhắc hội phí mặc định"); toast("Đã lưu tin mặc định."); };
+      $("#mauGoc", bg).onclick = () => { delete S.settings.mauNhacPhi; save(); $("#mau", bg).value = mauNhacPhi(); ve(); };
+      $$("[data-k]", bg).forEach((b) => b.onclick = () => { const k = b.dataset.k; kenh.has(k) ? kenh.delete(k) : kenh.add(k); b.classList.toggle("on", kenh.has(k)); b.setAttribute("aria-pressed", kenh.has(k)); });
+      $("#guiTuDong", bg).onclick = async () => {
+        if (!list.length) return toast("Không có ai cần nhắc.");
+        if (!kenh.size) return toast("Xin chọn ít nhất một kênh.");
+        if (!(await confirmBox(`Gửi tin nhắc hội phí cho ${list.length} hội viên qua ${[...kenh].join(", ")}?`, "Gửi"))) return;
+        ghiNhanNhac(list, [...kenh], [...kenh].map((k) => ({ Zalo: "zalo", "Tin nhắn": "sms", Email: "email" }[k])));
+        close(); chonHV.clear(); toast(`Đã ghi nhận nhắc phí ${list.length} người (bản trình diễn — chưa gửi thật).`); render();
+      };
+      $("#chepHet", bg).onclick = () => { navigator.clipboard?.writeText(list.map((x) => `${x.ten}${x.sdt ? " (" + x.sdt + ")" : ""}:\n${tinNhacPhi(x)}`).join("\n\n")); toast(`Đã chép ${list.length} tin.`); };
+      ve();
+    });
+  }
+  const chonHV = new Set();
   /* ================= Điều hướng ================= */
   const ROUTES = { "tong-quan": [viewHome], "bai-viet": [viewPosts, "post.create"], soan: [viewEditor, "post.create"], duyet: [viewApprove, "post.approve"], "hoi-vien": [viewMembers, "member.view"], "doanh-nghiep": [viewBiz, "member.view"], "to-chuc": [viewOrg, "member.view"], "hoi-phi": [viewFees, "member.fee"], "lien-lac": [viewContact, "member.message"], "bao-cao": [viewReports, "report.view"], "phan-quyen": [viewRoles, "user.manage"], "nhat-ky": [viewLog, "log.view"], "cai-dat": [viewSettings] };
   function render() {

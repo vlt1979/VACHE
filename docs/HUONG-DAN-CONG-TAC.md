@@ -8,7 +8,7 @@ Dành cho thành viên nhóm và trợ lý AI (Claude của người khác) tham
 - **Người dùng trên 65 tuổi** → trang quản trị phải “thông minh”: nói thành chữ, trợ lý AI sửa giúp, chữ to, ít bước.
 - **Phân quyền rõ ràng**: Văn phòng TW Hội quản trị; Tổng biên tập duyệt bài; biên tập viên viết bài; thư ký chi hội quản lý hội viên đơn vị mình.
 - **Nguồn kinh phí bền vững**: “Chợ Sức khỏe VACHE” (hợp tác Droppii) — hội viên mua sỉ/lẻ, nền tảng hưởng % giao dịch, Quỹ Hội nhận phần trích minh bạch.
-- Yêu cầu gốc của Hội (5 mảng nội dung + 5 câu hỏi quản trị): xem `docs/HOP-13H30.md` và `docs/BAO-CAO-KY-THUAT.md`.
+- Yêu cầu gốc của Hội (5 mảng nội dung + 5 câu hỏi quản trị): xem `docs/BAO-CAO-KY-THUAT.md`.
 
 ## 2. Quyết định đã chốt — đừng làm lại hoặc đi ngược
 | Quyết định | Lý do |
@@ -22,9 +22,12 @@ Dành cho thành viên nhóm và trợ lý AI (Claude của người khác) tham
 | Đăng nhập bản chính thức: **số điện thoại + OTP Zalo**, không mật khẩu | Người cao tuổi khó nhớ mật khẩu |
 | Chợ: **hoa hồng 1 tầng**, Hội **không kinh doanh trực tiếp**, không nhãn “VACHE khuyên dùng” | Tránh đa cấp, giữ uy tín pháp lý của Hội |
 | Kênh Chợ ưu tiên **Zalo Mini App** | Người cao tuổi đã quen Zalo |
+| Nhắc hội phí ngay trên danh sách hội viên: nút Zalo / Tin nhắn / Email từng người + tick hàng loạt | Thư ký chi hội làm được trong 1 phút |
+| **Không** đưa tài liệu chiến lược kinh doanh, tỷ lệ phân chia lên repo này | Repo công khai |
 
 ## 3. Hiện trạng (01/12/2026)
-- ✅ `quan-tri/`: bản trình diễn đầy đủ (soạn bài + AI + nói thành chữ, chỉnh ảnh, duyệt bài, hội viên, doanh nghiệp, cơ cấu tổ chức, phân quyền, nhật ký, cài đặt, chọn AI).
+- ✅ `quan-tri/`: bản trình diễn đầy đủ (soạn bài + AI + nói thành chữ, chỉnh ảnh, duyệt bài, hội viên, doanh nghiệp, cơ cấu tổ chức, **hội phí & miễn giảm**, **liên lạc & nhắc phí** (nút Zalo/Tin nhắn/Email + tick hàng loạt), **báo cáo & thống kê**, phân quyền, nhật ký, cài đặt, chọn AI).
+- ⏳ Chưa làm: sổ thu & đối soát hội phí (mục 04 bản đề xuất); gửi tin tự động thật qua Zalo OA/SMS.
 - ✅ `api/`: Worker gọi Claude (SDK chính thức) / ChatGPT / Gemini (REST). Chưa triển khai — cần khóa thật.
 - ✅ `tests/quan-tri.e2e.cjs`: kiểm thử đầu-cuối.
 - ⏳ Chưa có source Astro gốc; chưa có cơ sở dữ liệu thật; “Duyệt & đăng” chưa tự lên trang công khai.
@@ -39,7 +42,7 @@ Dành cho thành viên nhóm và trợ lý AI (Claude của người khác) tham
 | 4 | “Duyệt & đăng” → commit bài vào repo → web tự build | Cần source Astro hoặc khung dựng lại |
 | 5 | CSDL Liên chi hội / Chi hội / Viện / Trung tâm / VPĐD / DN + chế độ báo cáo online | Theo mục I.3 văn bản yêu cầu của Hội |
 | 6 | Hội phí online (VietQR) + nhắc tự động qua Zalo OA | Mục I.5 |
-| 7 | App Chợ Sức khỏe | Phiên riêng, xem `docs/CHIEN-LUOC-CHO-VACHE.md` |
+| 7 | App Chợ Sức khỏe | Phiên riêng, theo tài liệu chiến lược Chợ (nội bộ, không lưu trên repo công khai — xin chủ dự án) |
 
 ## 5. Cách làm việc với Claude trên repo này
 1. Mở phiên Claude Code trên repo `vlt1979/VACHE` (cần được chủ repo cấp quyền). Claude tự đọc `CLAUDE.md`.
@@ -50,6 +53,5 @@ Dành cho thành viên nhóm và trợ lý AI (Claude của người khác) tham
 
 ## 6. Tài liệu liên quan
 - `docs/BAO-CAO-KY-THUAT.md` — hiện trạng kỹ thuật, lộ trình, chi phí
-- `docs/CHIEN-LUOC-CHO-VACHE.md` — chiến lược Chợ × Droppii (**nội bộ**: có tỷ lệ phân chia của nền tảng)
-- `docs/HOP-13H30.md` — kịch bản họp với lãnh đạo Hội
+- Chiến lược Chợ × Droppii và kịch bản họp là **tài liệu nội bộ**, không lưu trên repo công khai — xin chủ dự án khi cần.
 - `api/README.md` — triển khai máy chủ AI
