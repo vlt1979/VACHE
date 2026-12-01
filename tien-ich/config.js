@@ -8,7 +8,7 @@
  * Toàn bộ sản phẩm, giá, nhà cung cấp, hồ sơ pháp lý là DỮ LIỆU MẪU, không phải sản phẩm thật.
  */
 window.CHO_CONFIG = {
-  donViVanHanh: "Công ty vận hành nền tảng (tên mẫu — chưa thành lập)",
+  donViVanHanh: "Công ty đối tác (tên mẫu — chưa thành lập)",
 
   /* Phân chia giá trị — tỷ lệ trên giá trị dòng hàng.
    * Bán lẻ: tính trên GIÁ NIÊM YẾT. Bán sỉ: tính trên GIÁ SỈ thực trả. */
